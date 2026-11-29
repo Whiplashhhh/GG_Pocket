@@ -71,18 +71,6 @@ class SessionsIT {
         var member = members.create(Role.CLIMBER);
         var phone = MemberFixtures.signIn(mockMvc, member, true);
         MemberFixtures.signIn(mockMvc, member.nickname(), PASSWORD, true, ANDROID_CHROME);
-        // TEMPORARY diagnostic (PR #95), to be removed.
-        System.out.println(
-                "GG-DIAG "
-                        + jdbc.queryForList(
-                                "select s.session_id, s.primary_id, a.attribute_name,"
-                                        + " length(a.attribute_bytes) as size"
-                                        + " from spring_session s left join"
-                                        + " spring_session_attributes a on a.session_primary_id"
-                                        + " = s.primary_id where s.principal_name = ?",
-                                member.id().toString())
-                        + " cookie="
-                        + phone.getValue());
 
         mockMvc.perform(get("/api/v1/me/devices").cookie(phone))
                 .andExpect(status().isOk())

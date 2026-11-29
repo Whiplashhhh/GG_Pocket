@@ -15,6 +15,8 @@ Entrée la plus récente en haut. Chaque entrée : date, branche, fait, reste, p
   Échecs : `SessionsIT.myDevicesListsMySessionsAndMarksThisOne` (plateforme OTHER au lieu d'IPHONE ; test inchangé
   depuis la phase 1, sans lien avec la branche : instable ?) et l'audit axe iPhone de `actu-noel` /
   `seance-enregistree-noel` (sans animation, pas de neige : `freezeSnow` l'attendait ; corrigé).
+  Cause de `SessionsIT` trouvée (diagnostic en CI, retiré depuis) : bug de Spring Session JDBC (lignes entremêlées,
+  requête sans `ORDER BY`), corrigé par `SessionStoreConfig` (D-133).
 - **Reste** : CI verte ; essai en dev par Willem
   (Deploy dev avec la branche, réinitialisation décochée), puis release minor (1.3.0) si ça plaît.
 - **Prochaine action** : lire la CI ; si le contrat diffère, le reprendre du journal du job Backend

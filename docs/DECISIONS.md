@@ -1624,3 +1624,16 @@ D-043) ; confirmation quand on décoche « Plusieurs assureur·ses » avec des v
   d'ajouter une valeur à `EventTheme`, une ligne en migration et ses dessins. Lesquelles intéressent le club ?
 - **Statut** : demandé par Willem, à essayer en dev.
 
+### D-133 — « Mes appareils » : requête des sessions d'un membre ordonnée (1.3.0)
+- **Contexte** : sur la PR #95, `SessionsIT.myDevicesListsMySessionsAndMarksThisOne` échouait à chaque passage
+  (plateforme et navigateur inconnus) alors que rien n'avait changé côté sessions. Un diagnostic en CI a montré que
+  les attributs étaient bien en base mais que les lignes de deux sessions revenaient entremêlées. Spring Session JDBC
+  regroupe les lignes *consécutives* d'une même session, et sa requête « sessions d'un principal » n'a pas
+  d'`ORDER BY` : dès que PostgreSQL choisit une jointure par hachage (selon la taille des tables, ici l'ordre des
+  classes de test), chaque session perd des attributs. En prod, « Mes appareils » aurait pu afficher « Autre ».
+- **Choix** : `SessionStoreConfig` remplace cette requête par la même, avec `ORDER BY S.PRIMARY_ID`
+  (`SessionRepositoryCustomizer`). `SessionsIT` sert de test de non-régression : il échouait dans cet ordre.
+- **Alternatives** : renommer un test pour retrouver l'ancien ordre (le problème restait) ; signaler le bug à
+  Spring Session seulement (à faire aussi, mais ça ne corrige pas l'appli).
+- **Statut** : tranché par Claude.
+
