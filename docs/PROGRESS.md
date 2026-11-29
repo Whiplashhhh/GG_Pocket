@@ -11,7 +11,11 @@ Entrée la plus récente en haut. Chaque entrée : date, branche, fait, reste, p
   case « Ambiance de Noël dans l'appli » dans le profil, écran `/gestion/ambiances` avec essai sur l'appareil.
   Contrat OpenAPI écrit à la main (pas de Java ici) : la CI dira s'il diffère. Local : lint, format, typecheck,
   383 tests Vitest, e2e `season` + voisins (Desktop Chrome), axe et captures clair/sombre 360 et 1280 px.
-- **Reste** : CI de la PR (Backend surtout : compilation, `EventThemeIT`, contrat) ; essai en dev par Willem
+- **CI (PR #95), 1er passage** : Java compilé, contrat OpenAPI accepté, `EventThemeIT` vert, stack Docker verte.
+  Échecs : `SessionsIT.myDevicesListsMySessionsAndMarksThisOne` (plateforme OTHER au lieu d'IPHONE ; test inchangé
+  depuis la phase 1, sans lien avec la branche : instable ?) et l'audit axe iPhone de `actu-noel` /
+  `seance-enregistree-noel` (sans animation, pas de neige : `freezeSnow` l'attendait ; corrigé).
+- **Reste** : CI verte ; essai en dev par Willem
   (Deploy dev avec la branche, réinitialisation décochée), puis release minor (1.3.0) si ça plaît.
 - **Prochaine action** : lire la CI ; si le contrat diffère, le reprendre du journal du job Backend
   (`BEGIN GENERATED OPENAPI`), puis `pnpm api:types`.

@@ -34,9 +34,13 @@ const christmas = (club: FakeClub) => {
   }
 }
 
-/** Screenshots stop animations, which leaves every flake above the screen: spread them out. */
+/**
+ * Screenshots stop animations, which leaves every flake above the screen: spread them out.
+ * Without motion there is no snow, and nothing to spread.
+ */
 const freezeSnow = async (page: Page) => {
-  await page.locator('[data-season="snow"]').first().waitFor({ state: 'attached' })
+  // Any decoration means the theme is there; no snow at all with prefers-reduced-motion (axe audit).
+  await page.locator('[data-season]').first().waitFor({ state: 'attached' })
   await page.evaluate(() => {
     document
       .querySelectorAll<HTMLElement>('[data-season="snow"] > span')
