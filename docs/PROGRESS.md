@@ -17,10 +17,11 @@ Entrée la plus récente en haut. Chaque entrée : date, branche, fait, reste, p
   `seance-enregistree-noel` (sans animation, pas de neige : `freezeSnow` l'attendait ; corrigé).
   Cause de `SessionsIT` trouvée (diagnostic en CI, retiré depuis) : bug de Spring Session JDBC (lignes entremêlées,
   requête sans `ORDER BY`), corrigé par `SessionStoreConfig` (D-133).
-- **Reste** : CI verte ; essai en dev par Willem
+- **CI** : entièrement verte sur 17d3e19.
+- **Reste** : essai en dev par Willem
   (Deploy dev avec la branche, réinitialisation décochée), puis release minor (1.3.0) si ça plaît.
-- **Prochaine action** : lire la CI ; si le contrat diffère, le reprendre du journal du job Backend
-  (`BEGIN GENERATED OPENAPI`), puis `pnpm api:types`.
+- **Prochaine action** : Willem lance « Deploy dev » avec `feature/themes-evenementiels-1.2.0` (réinitialisation
+  décochée), la direction allume l'ambiance dans Gestion → Ambiances de saison, puis retours du club.
 - **Bloquant** : aucun. Question ouverte au club : d'autres ambiances (Halloween, Pâques, compétition) ? (D-132)
 
 ---
