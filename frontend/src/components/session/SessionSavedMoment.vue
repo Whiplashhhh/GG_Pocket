@@ -5,8 +5,11 @@ import { useI18n } from 'vue-i18n'
 
 import { useBadgeLibrary } from '@/api/badges'
 import BadgeToken from '@/components/badge/BadgeToken.vue'
+import SantaHat from '@/components/season/SantaHat.vue'
+import SnowFall from '@/components/season/SnowFall.vue'
 import GgButton from '@/components/ui/GgButton.vue'
 import { useBadgeText } from '@/composables/useBadgeText'
+import { useSeason } from '@/composables/useSeason'
 import { badgeOf, isMaxLevel, isTiered, unlocks, type BadgeCode } from '@/lib/badges'
 
 /**
@@ -26,6 +29,23 @@ const STAMP_MS = 1100
 
 const { t } = useI18n()
 const text = useBadgeText()
+// Seasonal theme (D-132): a hat on the stamp, snow, and the season's words.
+const { season, motion, has } = useSeason()
+const festive = computed(() => has('CELEBRATION') && season.value.theme !== null)
+const savedTitle = computed(() =>
+  festive.value && !props.queued
+    ? t(`season.themes.${season.value.theme ?? 'CHRISTMAS'}.savedTitle`)
+    : props.queued
+      ? t('session.queuedTitle')
+      : t('session.savedTitle'),
+)
+const savedBody = computed(() =>
+  festive.value && !props.queued
+    ? t(`season.themes.${season.value.theme ?? 'CHRISTMAS'}.savedBody`)
+    : props.queued
+      ? t('session.queuedBody')
+      : t('session.savedBody'),
+)
 const items = computed(() => unlocks(props.unlocked))
 // My library, read again after the save: the times a repeatable badge was earned, for its colour.
 const library = useBadgeLibrary(undefined)
@@ -83,6 +103,7 @@ onBeforeUnmount(() => {
   <div
     class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-bg px-6 text-center"
   >
+    <SnowFall v-if="festive && motion" contained :count="24" />
     <div
       v-if="current === undefined"
       class="flex flex-col items-center gap-4"
@@ -90,18 +111,15 @@ onBeforeUnmount(() => {
       aria-live="assertive"
     >
       <span
-        class="saved-stamp inline-flex size-28 items-center justify-center rounded-full border-4 border-ink"
+        class="saved-stamp relative inline-flex size-28 items-center justify-center rounded-full border-4 border-ink"
         :class="queued ? 'bg-surface' : 'bg-success text-bg'"
       >
         <CloudOff v-if="queued" :size="56" :stroke-width="2.5" aria-hidden="true" />
         <Check v-else :size="64" :stroke-width="3.5" aria-hidden="true" />
+        <SantaHat v-if="festive && !queued" :size="112" />
       </span>
-      <p class="text-3xl font-title">
-        {{ queued ? t('session.queuedTitle') : t('session.savedTitle') }}
-      </p>
-      <p class="max-w-xs text-ink-muted">
-        {{ queued ? t('session.queuedBody') : t('session.savedBody') }}
-      </p>
+      <p class="text-3xl font-title">{{ savedTitle }}</p>
+      <p class="max-w-xs text-ink-muted">{{ savedBody }}</p>
     </div>
 
     <template v-else>

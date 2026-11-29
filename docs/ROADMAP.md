@@ -193,6 +193,13 @@ Découpée en deux PR (D-098), chacune fusionnée et testable sur le dev avant l
 - [x] Notifications push (PWA installée) : abonnement par appareil, réglage par type (D-130, `feature/notifications-push-1.1.0`)
 - [ ] Clés VAPID et `GG_PUSH_SUBJECT` dans les `.env` dev et prod (Willem), essai iPhone + Android en dev
 
+## Version 1.3.0 — ambiances de saison (D-132)
+
+- [x] Ambiance de Noël réglable par la direction : neige, bonnets, guirlande, mot du club, séance en fête, dates,
+  essai sur son appareil, coupure par chaque membre (`feature/themes-evenementiels-1.2.0`)
+- [ ] Essai en dev par la direction, puis release
+- [ ] Autres ambiances (Halloween, Pâques, compétition…) si le club en veut (D-132, à valider)
+
 ## Phase 9 — Après lancement (pas sans feu vert)
 
 - [ ] Passkeys, notifications push, graphiques de progression, classement pondéré, e-mail optionnel

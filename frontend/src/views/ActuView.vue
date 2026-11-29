@@ -12,6 +12,7 @@ import AwaitingValidationNotice from '@/components/member/AwaitingValidationNoti
 import ClubFeedTeaser from '@/components/social/ClubFeedTeaser.vue'
 import SessionFeed from '@/components/social/SessionFeed.vue'
 import GgButton from '@/components/ui/GgButton.vue'
+import SeasonBanner from '@/components/season/SeasonBanner.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 
 /**
@@ -76,6 +77,7 @@ const clubFeed = useClubFeed(() => inClubFeed.value && tab.value === 'club')
       <template v-else>{{ t('actu.clubCountHint') }}</template>
       <ChevronRight :size="18" aria-hidden="true" />
     </RouterLink>
+    <SeasonBanner class="mt-3" />
     <SegmentedControl v-model="tab" class="mt-3" :label="t('actu.tabs')" :options="tabs" stretch />
   </section>
 

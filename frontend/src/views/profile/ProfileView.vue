@@ -27,6 +27,7 @@ import AwaitingValidationNotice from '@/components/member/AwaitingValidationNoti
 import FriendRequests from '@/components/social/FriendRequests.vue'
 import RouteSummaryLabel from '@/components/topo/RouteSummaryLabel.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import CheckboxField from '@/components/ui/CheckboxField.vue'
 import FormAlert from '@/components/ui/FormAlert.vue'
 import GgButton from '@/components/ui/GgButton.vue'
 import RoleBadge from '@/components/ui/RoleBadge.vue'
@@ -39,9 +40,11 @@ import AppUpdateCheck from '@/components/profile/AppUpdateCheck.vue'
 import BadgeLibrarySection from '@/components/badge/BadgeLibrarySection.vue'
 import FavoriteBadges from '@/components/badge/FavoriteBadges.vue'
 import { errorMessageKey } from '@/api/errors'
+import { useActiveTheme } from '@/api/theme'
 import { shownFavorites } from '@/lib/badges'
 import { formatDate } from '@/lib/format'
 import { isAtLeast } from '@/lib/roles'
+import { useSeasonStore } from '@/stores/season'
 import { useThemeStore, type ThemePreference } from '@/stores/theme'
 
 /** Spec §8.8: my profile, my badges and my settings. Key figures come with a later phase. */
@@ -50,6 +53,10 @@ const awaiting = useAwaitingValidation()
 const { data: profile, isPending, isLoading, isError, error, refetch } = useMyProfile()
 const { data: meta } = useMetaQuery()
 const { preference } = storeToRefs(useThemeStore())
+// Seasonal theme of the club (D-132): each member can switch its effects off on this device.
+const { effectsOn: seasonEffectsOn } = storeToRefs(useSeasonStore())
+const activeTheme = useActiveTheme(true)
+const seasonTheme = computed(() => activeTheme.data.value?.theme)
 const logout = useLogout()
 const favoriteRoute = useRouteDetail(() => profile.value?.favoriteRouteId)
 const badges = useBadgeLibrary(undefined)
@@ -263,6 +270,13 @@ const facts = computed(() => {
         <p v-if="preference === 'auto'" class="mt-2 text-sm text-ink-muted">
           {{ t('theme.autoHint') }}
         </p>
+        <CheckboxField
+          v-if="seasonTheme"
+          v-model="seasonEffectsOn"
+          class="mt-4"
+          :hint="t('season.effectsHint')"
+          >{{ t(`season.themes.${seasonTheme}.effectsToggle`) }}</CheckboxField
+        >
       </div>
       <div class="border-t border-rule px-4 py-6">
         <GgButton

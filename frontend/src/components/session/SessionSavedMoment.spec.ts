@@ -2,6 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { SEASON, staticSeason } from '@/composables/useSeason'
 import type { BadgeCode } from '@/lib/badges'
 import { mountWithApp } from '@/test/render'
 
@@ -11,10 +12,20 @@ vi.mock('@/api/client', () => ({
   api: { GET: vi.fn(() => new Promise(() => undefined)) },
 }))
 
-function moment(props: { queued: boolean; unlocked?: BadgeCode[] }) {
+function moment(props: { queued: boolean; unlocked?: BadgeCode[] }, festive = false) {
   return mountWithApp(SessionSavedMoment, {
     props,
-    global: { plugins: [[VueQueryPlugin, { queryClient: new QueryClient() }]] },
+    global: {
+      plugins: [[VueQueryPlugin, { queryClient: new QueryClient() }]],
+      provide: festive
+        ? {
+            [SEASON as symbol]: staticSeason(
+              { theme: 'CHRISTMAS', effects: new Set(['CELEBRATION']), message: null },
+              true,
+            ),
+          }
+        : {},
+    },
   })
 }
 
@@ -66,5 +77,16 @@ describe('SessionSavedMoment', () => {
     vi.advanceTimersByTime(1400)
 
     expect(wrapper.emitted('done')).toHaveLength(1)
+  })
+
+  it('puts on its Christmas hat when the club celebrates (D-132), not for a queued session', () => {
+    const festive = moment({ queued: false }, true)
+    expect(festive.text()).toContain('Ho ho ho')
+    expect(festive.find('[data-season="hat"]').exists()).toBe(true)
+    expect(festive.find('[data-season="snow"]').exists()).toBe(true)
+
+    const queued = moment({ queued: true }, true)
+    expect(queued.text()).not.toContain('Ho ho ho')
+    expect(queued.find('[data-season="hat"]').exists()).toBe(false)
   })
 })

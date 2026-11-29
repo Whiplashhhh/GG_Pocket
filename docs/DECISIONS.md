@@ -1603,3 +1603,24 @@ D-043) ; confirmation quand on décoche « Plusieurs assureur·ses » avec des v
 - **Alternatives** : trier par jour de grimpe en remontant les séances saisies tard (deux ordres mêlés, curseur
   bancal) ; par dernière activité (réactions, commentaires : le fil bougerait sans cesse).
 - **Statut** : demandé par le club via Willem.
+
+### D-132 — Ambiances de saison : Noël, effets au choix (1.3.0)
+- **Contexte** : demande de Willem (2026-11-29) : un thème de Noël (neige, bonnets sur les profils…) que la direction
+  allume ou éteint, avec la possibilité d'activer ou non chaque effet, essayé d'abord en dev.
+- **Choix** : table `event_theme` (V29), une ligne par thème connu de l'appli (`CHRISTMAS` pour l'instant), éteinte à
+  la création avec tous les effets cochés. La direction (BOARD+) règle : interrupteur, dates facultatives (incluses,
+  heure de Paris ; sans date : tant que c'est allumé), effets (`SNOW` neige, `HATS` bonnets sur les photos ≥ 28 px,
+  `LIGHTS` guirlande sous l'en-tête, `BANNER` mot du club en haut de l'Actu, `CELEBRATION` « séance enregistrée » en
+  fête) et message (140 caractères, vide = message par défaut). Écran `/gestion/ambiances`, journal d'audit
+  `CLUB_THEME_UPDATED`. Tout membre connecté lit `GET /api/v1/club/theme` (rien avant la connexion : pas de neige
+  sur l'écran d'accueil). Chaque membre peut couper les effets sur son appareil (profil, case visible seulement
+  quand un thème est actif) ; le bandeau refermé ne revient que si le message change. La direction peut « essayer
+  sur son appareil » (onglet courant seulement, `sessionStorage`) sans rien montrer au club. `prefers-reduced-motion` :
+  pas de neige, guirlande fixe. Dessins en SVG maison, sans bibliothèque ni image.
+- **Alternatives** : réglages dans `club_configuration` (un seul thème, pas d'historique par thème) ; dates
+  automatiques chaque année (moins de contrôle, et le club voulait un interrupteur) ; neige en canvas (plus lourd que
+  32 flocons CSS).
+- **À valider** : d'autres ambiances (Halloween, Pâques, compétition du club, anniversaire du club) : il suffit
+  d'ajouter une valeur à `EventTheme`, une ligne en migration et ses dessins. Lesquelles intéressent le club ?
+- **Statut** : demandé par Willem, à essayer en dev.
+

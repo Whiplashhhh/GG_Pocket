@@ -78,6 +78,7 @@ function targetOf(action: AuditAction): Schemas['AuditEntry']['targetType'] {
   if (action.startsWith('CLUB_CORD')) return 'CORD'
   if (action.startsWith('CLUB_HOLD_COLOR')) return 'HOLD_COLOR'
   if (action.startsWith('CLUB_DAYS')) return 'CLOSED_DAY'
+  if (action === 'CLUB_THEME_UPDATED') return 'EVENT_THEME'
   return 'MEMBER'
 }
 
@@ -125,6 +126,23 @@ export class FakeClub {
   /** The bell of each member (D-128): set by the tests, newest first; and when it was last opened. */
   readonly notifications = new Map<string, Schemas['Notification'][]>()
   readonly notificationsSeenAt = new Map<string, number>()
+
+  /** The Christmas theme as the board set it (D-132): off, every effect picked. */
+  eventTheme: Omit<Schemas['EventTheme'], 'activeToday'> = {
+    theme: 'CHRISTMAS',
+    enabled: false,
+    effects: ['SNOW', 'HATS', 'LIGHTS', 'BANNER', 'CELEBRATION'],
+  }
+
+  private themeActive(): boolean {
+    const today = new Date(this.now).toISOString().slice(0, 10)
+    const { enabled, startsOn, endsOn } = this.eventTheme
+    return (
+      enabled &&
+      (startsOn === undefined || startsOn <= today) &&
+      (endsOn === undefined || endsOn >= today)
+    )
+  }
 
   /** The server's VAPID key: push off when undefined (D-130). */
   pushKey: string | undefined = undefined
@@ -502,6 +520,11 @@ export class FakeClub {
     const me = this.current()
     if (me === undefined) return fail(401, 'UNAUTHENTICATED')
 
+    if (path === '/club/theme' && method === 'GET') {
+      const { theme, effects, message } = this.eventTheme
+      return json(this.themeActive() ? { theme, effects, message } : { effects: [] })
+    }
+
     if (this.climbs.offline && path.startsWith('/sessions') && method !== 'GET') {
       return route.abort('internetdisconnected')
     }
@@ -637,6 +660,30 @@ export class FakeClub {
     if (path.startsWith('/admin/')) {
       if (ROLES.indexOf(me.role) < ROLES.indexOf('BOARD')) return fail(403, 'ACCESS_DENIED')
       if (path === '/admin/audit') return json({ entries: this.audit })
+      if (path === '/admin/themes' && method === 'GET') {
+        return json([{ ...this.eventTheme, activeToday: this.themeActive() }])
+      }
+      if (path === '/admin/themes/CHRISTMAS' && method === 'PUT') {
+        const settings = body() as Schemas['EventThemeSettings']
+        if (
+          settings.startsOn !== undefined &&
+          settings.endsOn !== undefined &&
+          settings.endsOn < settings.startsOn
+        ) {
+          return fail(400, 'VALIDATION_FAILED')
+        }
+        const message = settings.message?.trim()
+        this.eventTheme = {
+          theme: 'CHRISTMAS',
+          enabled: settings.enabled,
+          startsOn: settings.startsOn,
+          endsOn: settings.endsOn,
+          effects: settings.effects,
+          message: message === '' ? undefined : message,
+        }
+        this.record(me, 'CLUB_THEME_UPDATED', 'CHRISTMAS')
+        return json({ ...this.eventTheme, activeToday: this.themeActive() })
+      }
       if (path === '/admin/closed-days') {
         const query = new URL(request.url()).searchParams
         const result = this.closedDays(me, method, method === 'POST' ? body() : query)

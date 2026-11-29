@@ -5,6 +5,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les v
 
 ## Non publié
 
+### Ajouté
+
+- **Ambiance de Noël** 🎄 : quand la direction l’allume, la neige tombe sur l’appli, tout le monde porte un bonnet
+  rouge sur sa photo, une guirlande clignote sous l’en-tête, un petit mot du club s’affiche en haut de l’Actu et le
+  Père Noël tamponne tes séances. Le vertige te guette ? Décoche « Ambiance de Noël dans l’appli » dans ton profil.
+- **Pour la direction** : « Ambiances de saison » dans l’espace gestion. On choisit les effets un par un, les dates
+  (ou pas), le message, et on peut tout essayer sur son téléphone avant de l’offrir au club.
+
 ## 1.2.0 — 2026-11-22
 
 ### Ajouté

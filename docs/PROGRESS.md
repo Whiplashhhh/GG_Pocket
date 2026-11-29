@@ -2,6 +2,23 @@
 
 Entrée la plus récente en haut. Chaque entrée : date, branche, fait, reste, prochaine action exacte, points bloquants.
 
+## 2026-11-29 — `feature/themes-evenementiels-1.2.0`
+
+- **Fait** : ambiances de saison (D-132). Backend : V29 `event_theme` (ligne `CHRISTMAS` éteinte, effets cochés),
+  `EventThemeService`, `GET /api/v1/club/theme` (TOURIST+), `GET/PUT /api/v1/admin/themes[/{theme}]` (BOARD+), audit
+  `CLUB_THEME_UPDATED`, tests `EventThemeSettingsTest` + `EventThemeIT` + matrice d'autorisations. Front : neige,
+  bonnets sur `UserAvatar` (≥ 28 px), guirlande sous l'en-tête, bandeau dans l'Actu, `SessionSavedMoment` en fête,
+  case « Ambiance de Noël dans l'appli » dans le profil, écran `/gestion/ambiances` avec essai sur l'appareil.
+  Contrat OpenAPI écrit à la main (pas de Java ici) : la CI dira s'il diffère. Local : lint, format, typecheck,
+  383 tests Vitest, e2e `season` + voisins (Desktop Chrome), axe et captures clair/sombre 360 et 1280 px.
+- **Reste** : CI de la PR (Backend surtout : compilation, `EventThemeIT`, contrat) ; essai en dev par Willem
+  (Deploy dev avec la branche, réinitialisation décochée), puis release minor (1.3.0) si ça plaît.
+- **Prochaine action** : lire la CI ; si le contrat diffère, le reprendre du journal du job Backend
+  (`BEGIN GENERATED OPENAPI`), puis `pnpm api:types`.
+- **Bloquant** : aucun. Question ouverte au club : d'autres ambiances (Halloween, Pâques, compétition) ? (D-132)
+
+---
+
 ## 2026-11-21 — `feature/fil-ordre-publication-1.1.0` (PR #87, base #86)
 
 - **Fait** : push validé en dev par le club après trois correctifs sur #86 (HTTP/1.1 vers le relais, raison du refus

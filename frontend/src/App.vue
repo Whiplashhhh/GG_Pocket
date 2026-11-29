@@ -7,12 +7,16 @@ import AppShell from '@/components/layout/AppShell.vue'
 import BareLayout from '@/components/layout/BareLayout.vue'
 import LoadFailureScreen from '@/components/layout/LoadFailureScreen.vue'
 import UpdateBanner from '@/components/layout/UpdateBanner.vue'
+import SnowFall from '@/components/season/SnowFall.vue'
+import { provideSeason } from '@/composables/useSeason'
 import { screenLoadFailure } from '@/lib/stale-chunk'
 import { RETURN_PARAM, WELCOME } from '@/router/guard'
 import { useThemeStore } from '@/stores/theme'
 
 // Applies the stored theme preference and keeps <html data-theme> in sync.
 useThemeStore()
+// The seasonal theme of the day (D-132), for every component below.
+const { season, motion } = provideSeason()
 
 const route = useRoute()
 const router = useRouter()
@@ -57,4 +61,5 @@ router.isReady().then(
     <BareLayout v-if="bare" />
     <AppShell v-else />
   </template>
+  <SnowFall v-if="season.effects.has('SNOW') && motion" />
 </template>
