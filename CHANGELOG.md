@@ -5,6 +5,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les v
 
 ## Non publié
 
+## 1.3.0 — 2026-12-01
+
 ### Ajouté
 
 - **Ambiance de Noël** 🎄 : quand la direction l’allume, la neige tombe sur l’appli, tout le monde porte un bonnet
