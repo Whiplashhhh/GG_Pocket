@@ -314,6 +314,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/admin/themes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Every seasonal theme (board+) */
+    get: operations['listEventThemes']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/admin/themes/{theme}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Switch a seasonal theme on or off, set its dates and effects (board+) */
+    put: operations['updateEventTheme']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/auth/login': {
     parameters: {
       query?: never
@@ -425,6 +459,23 @@ export interface paths {
     }
     /** Whether this browser is signed in (public). Also sets the CSRF cookie. */
     get: operations['getAuthState']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/club/theme': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The seasonal theme of the day and its effects (tourist+) */
+    get: operations['getActiveTheme']
     put?: never
     post?: never
     delete?: never
@@ -1578,6 +1629,20 @@ export interface components {
     AccountDeletion: {
       password: string
     }
+    /** @description The seasonal theme of the day (D-132) */
+    ActiveTheme: {
+      effects: ('SNOW' | 'HATS' | 'LIGHTS' | 'BANNER' | 'CELEBRATION')[]
+      /**
+       * @description Banner text set by the board; absent for the default one
+       * @example Joyeuses fêtes, la salle rouvre le 2 janvier !
+       */
+      message?: string
+      /**
+       * @description Absent when there is no theme today
+       * @enum {string}
+       */
+      theme?: 'CHRISTMAS'
+    }
     Ascent: {
       /** @description Who held the rope; absent when nobody was named */
       belayer?: components['schemas']['MemberRef']
@@ -1669,6 +1734,7 @@ export interface components {
         | 'CLUB_HOLD_COLOR_UPDATED'
         | 'CLUB_DAYS_CLOSED'
         | 'CLUB_DAYS_REOPENED'
+        | 'CLUB_THEME_UPDATED'
         | 'MEMBER_PUT_TO_SLEEP'
         | 'MEMBER_DELETED_INACTIVE'
       /**
@@ -1699,6 +1765,7 @@ export interface components {
         | 'CORD'
         | 'HOLD_COLOR'
         | 'CLOSED_DAY'
+        | 'EVENT_THEME'
     }
     /** @description Newest first. */
     AuditPage: {
@@ -1932,6 +1999,45 @@ export interface components {
       /** @enum {string} */
       friendship: 'NONE' | 'REQUESTED' | 'INCOMING' | 'FRIENDS' | 'SELF'
       member: components['schemas']['MemberCard']
+    }
+    /** @description A seasonal theme as the board set it (D-132) */
+    EventTheme: {
+      /** @description Switched on and today between the two dates */
+      activeToday: boolean
+      effects: ('SNOW' | 'HATS' | 'LIGHTS' | 'BANNER' | 'CELEBRATION')[]
+      enabled: boolean
+      /**
+       * Format: date
+       * @description Last day shown, included; absent: until switched off
+       */
+      endsOn?: string
+      /** @description Banner text; absent for the default one */
+      message?: string
+      /**
+       * Format: date
+       * @description First day shown; absent: from now on
+       */
+      startsOn?: string
+      /** @enum {string} */
+      theme: 'CHRISTMAS'
+    }
+    EventThemeSettings: {
+      effects: ('SNOW' | 'HATS' | 'LIGHTS' | 'BANNER' | 'CELEBRATION')[]
+      enabled: boolean
+      /**
+       * Format: date
+       * @description Last day shown, included; absent: until switched off
+       * @example 2027-01-06
+       */
+      endsOn?: string
+      /** @example Joyeuses fêtes, la salle rouvre le 2 janvier ! */
+      message?: string
+      /**
+       * Format: date
+       * @description First day shown; absent: from now on
+       * @example 2026-12-01
+       */
+      startsOn?: string
     }
     ExportedAscent: {
       belayer?: string
@@ -3670,6 +3776,52 @@ export interface operations {
       }
     }
   }
+  listEventThemes: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EventTheme'][]
+        }
+      }
+    }
+  }
+  updateEventTheme: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        theme: 'CHRISTMAS'
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EventThemeSettings']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EventTheme']
+        }
+      }
+    }
+  }
   login: {
     parameters: {
       query?: never
@@ -3822,6 +3974,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['AuthState']
+        }
+      }
+    }
+  }
+  getActiveTheme: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ActiveTheme']
         }
       }
     }

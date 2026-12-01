@@ -286,6 +286,11 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'closedDays.title', minRole: 'BOARD', wide: true },
       },
       {
+        path: 'ambiances',
+        component: () => import('@/views/management/EventThemesView.vue'),
+        meta: { titleKey: 'eventThemes.title', minRole: 'BOARD', wide: true },
+      },
+      {
         path: 'codes',
         component: () => import('@/views/management/RegistrationCodesView.vue'),
         meta: { titleKey: 'codes.title', minRole: 'ADMIN', wide: true },

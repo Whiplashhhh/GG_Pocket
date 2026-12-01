@@ -1254,7 +1254,8 @@
     "attendance": "Fréquentation",
     "topoReview": "Bilan du topo",
     "guide": "Guide du club",
-    "closedDays": "Jours de fermeture"
+    "closedDays": "Jours de fermeture",
+    "eventThemes": "Ambiances de saison"
   },
   "clubGuide": {
     "title": "Guide du club",
@@ -1404,7 +1405,8 @@
       "CLUB_DAYS_CLOSED": "{actor} a fermé la salle : {target}",
       "CLUB_DAYS_REOPENED": "{actor} a rouvert la salle : {target}",
       "MEMBER_PUT_TO_SLEEP": "Le compte de {target} s’est endormi : un an sans visite",
-      "MEMBER_DELETED_INACTIVE": "Le compte de {target} a été supprimé : deux ans sans visite"
+      "MEMBER_DELETED_INACTIVE": "Le compte de {target} a été supprimé : deux ans sans visite",
+      "CLUB_THEME_UPDATED": "{actor} a réglé l’ambiance « {target} »"
     },
     "targets": {
       "MEMBER": "Membre",
@@ -1415,7 +1417,8 @@
       "SECTOR": "Secteur",
       "CORD": "Corde",
       "HOLD_COLOR": "Couleur de prises",
-      "CLOSED_DAY": "Jour de fermeture"
+      "CLOSED_DAY": "Jour de fermeture",
+      "EVENT_THEME": "Ambiance de saison"
     }
   },
   "routesAdmin": {
@@ -1732,6 +1735,74 @@
     "reopened": "Salle rouverte {period}. Sortez les chaussons.",
     "toBeforeFrom": "Le dernier jour tombe avant le premier : inverse-les.",
     "tooLong": "Une année au plus : {max} jours maximum, coupe en deux si besoin."
+  },
+  "eventThemes": {
+    "title": "Ambiances de saison",
+    "intro": "Un peu de magie dans l’appli pour les fêtes : tu choisis les effets et les dates, tout le club en profite. Chaque grimpeur peut couper les effets chez lui, dans son profil.",
+    "enabled": "Activer l’ambiance « {theme} »",
+    "enabledHint": "Rien ne change pour le club tant que tu n’as pas enregistré.",
+    "startsOn": "À partir du",
+    "startsOnHint": "Vide : tout de suite.",
+    "endsOn": "Jusqu’au",
+    "endsOnHint": "Inclus. Vide : jusqu’à ce que tu l’éteignes.",
+    "endsBeforeStart": "La fin tombe avant le début : même le Père Noël ne remonte pas le temps.",
+    "effects": "Les effets",
+    "message": "Message du club",
+    "messageHint": "Vide : on met notre message par défaut (celui en gris).",
+    "submit": "Enregistrer",
+    "previewStart": "Essayer sur mon appareil",
+    "previewStop": "Arrêter l’essai",
+    "previewOn": "Essai en cours sur cet appareil seulement : le club ne voit rien tant que l’ambiance n’est pas activée et enregistrée. Va faire un tour dans l’Actu pour voir.",
+    "status": {
+      "off": "Éteinte",
+      "live": "En ce moment, tout le club la voit",
+      "liveUntil": "Tout le club la voit, jusqu’au {date}",
+      "scheduled": "Programmée à partir du {date}",
+      "over": "Activée, mais ses dates sont passées"
+    },
+    "saved": {
+      "off": "C’est rangé. L’ambiance est éteinte pour tout le monde.",
+      "live": "C’est parti, tout le club est dans l’ambiance !",
+      "scheduled": "C’est programmé : l’ambiance arrivera toute seule le jour venu.",
+      "over": "Enregistré, mais les dates sont passées : personne ne la voit."
+    }
+  },
+  "season": {
+    "bannerLabel": "Message de saison du club",
+    "bannerClose": "Fermer le message de saison",
+    "effectsHint": "Neige, bonnets, guirlande… Décoche si ça te donne le vertige : ça ne change que sur cet appareil.",
+    "themes": {
+      "CHRISTMAS": {
+        "name": "Noël",
+        "effectsToggle": "Ambiance de Noël dans l’appli",
+        "bannerTitle": "Joyeuses fêtes, les grimpeurs !",
+        "bannerBody": "Que vos dégaines soient légères et vos bûches digestes. On se retrouve au pied des voies !",
+        "savedTitle": "Ho ho ho, c’est noté !",
+        "savedBody": "Séance rangée sous le sapin. Le Père Noël a tout vu, même les chutes."
+      }
+    },
+    "effects": {
+      "SNOW": {
+        "label": "Neige qui tombe",
+        "hint": "Quelques flocons sur tous les écrans. Rien pour celles et ceux qui ont réduit les animations."
+      },
+      "HATS": {
+        "label": "Bonnets sur les photos de profil",
+        "hint": "Tout le monde coiffé d’un bonnet rouge, même la direction."
+      },
+      "LIGHTS": {
+        "label": "Guirlande lumineuse",
+        "hint": "Une guirlande qui clignote sous l’en-tête de l’appli."
+      },
+      "BANNER": {
+        "label": "Message en haut de l’Actu",
+        "hint": "Un petit mot du club, que chacun peut refermer."
+      },
+      "CELEBRATION": {
+        "label": "Séance enregistrée en fête",
+        "hint": "Bonnet sur le tampon, neige et « Ho ho ho » quand on enregistre une séance."
+      }
+    }
   },
   "codes": {
     "title": "Codes d’inscription",

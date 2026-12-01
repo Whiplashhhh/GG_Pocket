@@ -765,6 +765,74 @@
         ]
       }
     },
+    "/api/v1/admin/themes": {
+      "get": {
+        "operationId": "listEventThemes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventTheme"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Every seasonal theme (board+)",
+        "tags": [
+          "Club admin"
+        ]
+      }
+    },
+    "/api/v1/admin/themes/{theme}": {
+      "put": {
+        "operationId": "updateEventTheme",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "theme",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CHRISTMAS"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventThemeSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventTheme"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Switch a seasonal theme on or off, set its dates and effects (board+)",
+        "tags": [
+          "Club admin"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login",
@@ -945,6 +1013,27 @@
         "summary": "Whether this browser is signed in (public). Also sets the CSRF cookie.",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/v1/club/theme": {
+      "get": {
+        "operationId": "getActiveTheme",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveTheme"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "The seasonal theme of the day and its effects (tourist+)",
+        "tags": [
+          "Club"
         ]
       }
     },
@@ -3374,6 +3463,40 @@
           "password"
         ]
       },
+      "ActiveTheme": {
+        "type": "object",
+        "description": "The seasonal theme of the day (D-132)",
+        "properties": {
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SNOW",
+                "HATS",
+                "LIGHTS",
+                "BANNER",
+                "CELEBRATION"
+              ]
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "Banner text set by the board; absent for the default one",
+            "example": "Joyeuses fêtes, la salle rouvre le 2 janvier !"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "CHRISTMAS"
+            ],
+            "description": "Absent when there is no theme today"
+          }
+        },
+        "required": [
+          "effects"
+        ]
+      },
       "Ascent": {
         "type": "object",
         "properties": {
@@ -3549,6 +3672,7 @@
               "CLUB_HOLD_COLOR_UPDATED",
               "CLUB_DAYS_CLOSED",
               "CLUB_DAYS_REOPENED",
+              "CLUB_THEME_UPDATED",
               "MEMBER_PUT_TO_SLEEP",
               "MEMBER_DELETED_INACTIVE"
             ]
@@ -3595,7 +3719,8 @@
               "SECTOR",
               "CORD",
               "HOLD_COLOR",
-              "CLOSED_DAY"
+              "CLOSED_DAY",
+              "EVENT_THEME"
             ]
           }
         },
@@ -4139,6 +4264,102 @@
         "required": [
           "friendship",
           "member"
+        ]
+      },
+      "EventTheme": {
+        "type": "object",
+        "description": "A seasonal theme as the board set it (D-132)",
+        "properties": {
+          "activeToday": {
+            "type": "boolean",
+            "description": "Switched on and today between the two dates"
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SNOW",
+                "HATS",
+                "LIGHTS",
+                "BANNER",
+                "CELEBRATION"
+              ]
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day shown, included; absent: until switched off"
+          },
+          "message": {
+            "type": "string",
+            "description": "Banner text; absent for the default one"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "First day shown; absent: from now on"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "CHRISTMAS"
+            ]
+          }
+        },
+        "required": [
+          "activeToday",
+          "effects",
+          "enabled",
+          "theme"
+        ]
+      },
+      "EventThemeSettings": {
+        "type": "object",
+        "properties": {
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SNOW",
+                "HATS",
+                "LIGHTS",
+                "BANNER",
+                "CELEBRATION"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day shown, included; absent: until switched off",
+            "example": "2027-01-06"
+          },
+          "message": {
+            "type": "string",
+            "example": "Joyeuses fêtes, la salle rouvre le 2 janvier !",
+            "maxLength": 140,
+            "minLength": 0
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "First day shown; absent: from now on",
+            "example": "2026-12-01"
+          }
+        },
+        "required": [
+          "effects",
+          "enabled"
         ]
       },
       "ExportedAscent": {

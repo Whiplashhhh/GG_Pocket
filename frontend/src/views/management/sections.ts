@@ -8,6 +8,7 @@ import {
   MessageSquareWarning,
   Route,
   Settings2,
+  Snowflake,
   Ticket,
   Users,
 } from 'lucide-vue-next'
@@ -27,6 +28,7 @@ export interface ManagementSection {
     | 'management.moderation'
     | 'management.audit'
     | 'management.closedDays'
+    | 'management.eventThemes'
     | 'management.codes'
     | 'management.club'
     | 'management.guide'
@@ -68,6 +70,12 @@ export const SECTIONS: readonly ManagementSection[] = [
     to: '/gestion/fermetures',
     labelKey: 'management.closedDays',
     icon: CalendarOff,
+    minRole: 'BOARD',
+  },
+  {
+    to: '/gestion/ambiances',
+    labelKey: 'management.eventThemes',
+    icon: Snowflake,
     minRole: 'BOARD',
   },
   { to: '/gestion/codes', labelKey: 'management.codes', icon: Ticket, minRole: 'ADMIN' },

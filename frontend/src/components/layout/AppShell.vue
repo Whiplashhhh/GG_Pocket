@@ -10,6 +10,7 @@ import OutboxBanner from '@/components/session/OutboxBanner.vue'
 import LastChanceDialog from '@/components/topo/LastChanceDialog.vue'
 import { releasesToAnnounce, type ChangelogRelease } from '@/lib/changelog'
 import { lastSeenRelease, loadReleases, markReleaseNotesSeen } from '@/lib/releaseNotes'
+import { useSeason } from '@/composables/useSeason'
 import { useInstallStore } from '@/stores/install'
 import { useOutboxStore } from '@/stores/outbox'
 
@@ -26,6 +27,8 @@ const install = useInstallStore()
 const outbox = useOutboxStore()
 
 const showFab = computed(() => route.meta.fab === true)
+// Room for the string of lights hanging under the header (D-132).
+const { has: hasSeasonEffect } = useSeason()
 /** The server could not tell who is signed in (offline at start-up): nothing to show but that. */
 const unreachable = computed(() => isError.value && auth.value === undefined)
 
@@ -96,7 +99,11 @@ const lastChanceEnabled = computed(
     id="contenu"
     tabindex="-1"
     class="mx-auto outline-none"
-    :class="[route.meta.wide ? 'max-w-6xl lg:pb-10' : 'max-w-2xl', showFab ? 'pb-40' : 'pb-24']"
+    :class="[
+      route.meta.wide ? 'max-w-6xl lg:pb-10' : 'max-w-2xl',
+      showFab ? 'pb-40' : 'pb-24',
+      { 'pt-3': hasSeasonEffect('LIGHTS') },
+    ]"
   >
     <OutboxBanner />
     <OfflineState v-if="unreachable" @retry="refetch()" />

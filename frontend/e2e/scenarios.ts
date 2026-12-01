@@ -23,6 +23,34 @@ export interface Capture {
   act?: (page: Page, club: FakeClub) => Promise<void>
 }
 
+/** The club celebrates Christmas (D-132), with a word from the board. */
+const christmas = (club: FakeClub) => {
+  club.eventTheme = {
+    ...club.eventTheme,
+    enabled: true,
+    startsOn: '2026-10-01',
+    endsOn: '2027-01-06',
+    message: 'La salle ferme le 24 et rouvre le 2 janvier. Bonnes fêtes à toutes et à tous !',
+  }
+}
+
+/**
+ * Screenshots stop animations, which leaves every flake above the screen: spread them out.
+ * Without motion there is no snow, and nothing to spread.
+ */
+const freezeSnow = async (page: Page) => {
+  // Any decoration means the theme is there; no snow at all with prefers-reduced-motion (axe audit).
+  await page.locator('[data-season]').first().waitFor({ state: 'attached' })
+  await page.evaluate(() => {
+    document
+      .querySelectorAll<HTMLElement>('[data-season="snow"] > span')
+      .forEach((flake, index) => {
+        flake.style.animation = 'none'
+        flake.style.transform = `translate3d(0, ${String((index * 37) % 95)}vh, 0)`
+      })
+  })
+}
+
 /** Marie's last sessions: one yesterday with a comment, one last week in top rope only. */
 /** Set by the « seance-figee » scenario's preparation, read by its action. */
 let frozenSessionId = ''
@@ -630,6 +658,36 @@ export const CAPTURES: Capture[] = [
   },
   { name: 'actu-cloche', path: '/actu', as: 'CLIMBER', prepare: bellRings },
   {
+    name: 'actu-noel',
+    path: '/actu',
+    as: 'CLIMBER',
+    prepare: (club) => {
+      feedAlive(club)
+      christmas(club)
+    },
+    act: freezeSnow,
+  },
+  {
+    name: 'seance-enregistree-noel',
+    path: '/seance/nouvelle',
+    as: 'CLIMBER',
+    prepare: christmas,
+    act: async (page, club) => {
+      // The moment leaves on its own: hold the clock (on the club's day) to look at it.
+      await page.clock.install({ time: new Date(club.now) })
+      await page.reload()
+      await addToSession(page, '12', 'Bye Bye Morice')
+      await page.getByRole('button', { name: 'Enregistrer la séance' }).click()
+      // The save goes through timers too: let them run, a little at a time, until the stamp.
+      const stamp = page.getByText('Ho ho ho, c’est noté !')
+      for (let step = 0; step < 20 && !(await stamp.isVisible()); step++) {
+        await page.clock.runFor(100)
+      }
+      await stamp.waitFor()
+      await freezeSnow(page)
+    },
+  },
+  {
     name: 'profil-notifications',
     path: '/profil/notifications',
     as: 'CLIMBER',
@@ -1193,6 +1251,19 @@ export const CAPTURES: Capture[] = [
     act: async (page) => {
       await page.locator('summary', { hasText: 'Passés' }).click()
     },
+  },
+  {
+    name: 'gestion-ambiances',
+    path: '/gestion/ambiances',
+    as: 'BOARD',
+    desktop: true,
+    prepare: christmas,
+  },
+  {
+    name: 'gestion-ambiances-eteinte',
+    path: '/gestion/ambiances',
+    as: 'BOARD',
+    desktop: true,
   },
   {
     name: 'gestion-fermetures-erreur',

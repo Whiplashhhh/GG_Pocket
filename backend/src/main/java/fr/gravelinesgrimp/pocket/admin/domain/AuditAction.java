@@ -29,6 +29,8 @@ public enum AuditAction {
     CLUB_HOLD_COLOR_UPDATED,
     CLUB_DAYS_CLOSED,
     CLUB_DAYS_REOPENED,
+    /** A seasonal theme switched on or off, its dates or its effects changed (D-132). */
+    CLUB_THEME_UPDATED,
     /** By the daily job, without an actor: a year without a visit (D-119). */
     MEMBER_PUT_TO_SLEEP,
     /** By the daily job, without an actor: two years without a visit (D-119). */

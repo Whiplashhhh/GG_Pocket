@@ -14,7 +14,8 @@ import type { Role } from '@/lib/route'
 import ManagementTitle from './ManagementTitle.vue'
 
 /** Spec §5: who did what, when, before and after. Read-only for the board and the admin. */
-const { t } = useI18n()
+const i18n = useI18n()
+const { t } = i18n
 const audit = useAuditLog()
 const entries = computed(() => audit.data.value?.pages.flatMap((page) => page.entries) ?? [])
 
@@ -33,7 +34,11 @@ function sentence(entry: AuditEntry): string {
   }
   return t(`audit.actions.${entry.action}`, {
     actor: entry.actorNickname ?? t('audit.formerMember'),
-    target: entry.targetLabel,
+    // A seasonal theme is logged by its code (D-132): « Noël » rather than CHRISTMAS.
+    target:
+      entry.targetType === 'EVENT_THEME' && i18n.te(`season.themes.${entry.targetLabel}.name`)
+        ? t(`season.themes.${entry.targetLabel}.name`)
+        : entry.targetLabel,
     before: value(entry.before),
     after: value(entry.after),
   })

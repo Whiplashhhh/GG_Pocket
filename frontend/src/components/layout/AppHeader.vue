@@ -6,8 +6,10 @@ import { useI18n } from 'vue-i18n'
 import { useCurrentMember } from '@/api/auth'
 import { useNotifications } from '@/api/notifications'
 import { useIncomingRequestCount } from '@/api/social'
+import FestiveLights from '@/components/season/FestiveLights.vue'
 import RoleBadge from '@/components/ui/RoleBadge.vue'
 import UserAvatar from '@/components/ui/UserAvatar.vue'
+import { useSeason } from '@/composables/useSeason'
 import { isAtLeast } from '@/lib/roles'
 
 import HeaderBrand from './HeaderBrand.vue'
@@ -23,6 +25,7 @@ const unread = computed(() => notifications.data.value?.unreadCount ?? 0)
 const profileLabel = computed(() =>
   requests.value > 0 ? t('header.profileLinkRequests', requests.value) : t('header.profileLink'),
 )
+const { has } = useSeason()
 </script>
 
 <template>
@@ -92,5 +95,6 @@ const profileLabel = computed(() =>
         </span>
       </RouterLink>
     </div>
+    <FestiveLights v-if="has('LIGHTS')" />
   </header>
 </template>

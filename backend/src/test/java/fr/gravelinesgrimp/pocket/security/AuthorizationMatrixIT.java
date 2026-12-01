@@ -114,6 +114,10 @@ class AuthorizationMatrixIT {
                             Role.ADMIN),
                     // Topo (phase 3)
                     new Endpoint(HttpMethod.GET, "/api/v1/topo/config", null, Role.TOURIST),
+                    new Endpoint(HttpMethod.GET, "/api/v1/club/theme", null, Role.TOURIST),
+                    new Endpoint(HttpMethod.GET, "/api/v1/admin/themes", null, Role.BOARD),
+                    new Endpoint(
+                            HttpMethod.PUT, "/api/v1/admin/themes/CHRISTMAS", "{}", Role.BOARD),
                     new Endpoint(HttpMethod.POST, "/api/v1/admin/club/sectors", "{}", Role.ADMIN),
                     new Endpoint(
                             HttpMethod.PUT,
