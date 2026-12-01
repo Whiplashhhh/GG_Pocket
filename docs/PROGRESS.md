@@ -2,6 +2,17 @@
 
 Entrée la plus récente en haut. Chaque entrée : date, branche, fait, reste, prochaine action exacte, points bloquants.
 
+## 2026-12-01 — `feature/themes-evenementiels-1.2.0`
+
+- **Fait** : essai en dev validé par le club. PR #95 fusionnée dans `main` (squash) à la demande de Willem.
+- **Reste** : release minor 1.3.0 (Claude ne déclenche jamais de release prod).
+- **Prochaine action** : Willem lance Actions → « Prepare release » sur `main` en `minor`, relit et fusionne la PR
+  « Release 1.3.0 », puis approuve « Deploy to prod ». En prod, la direction allume l'ambiance dans
+  Gestion → Ambiances de saison (la ligne `CHRISTMAS` arrive éteinte).
+- **Bloquant** : aucun. Question ouverte au club : d'autres ambiances (Halloween, Pâques, compétition) ? (D-132)
+
+---
+
 ## 2026-11-29 — `feature/themes-evenementiels-1.2.0`
 
 - **Fait** : ambiances de saison (D-132). Backend : V29 `event_theme` (ligne `CHRISTMAS` éteinte, effets cochés),
