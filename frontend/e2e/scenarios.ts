@@ -811,6 +811,18 @@ export const CAPTURES: Capture[] = [
       await page.getByRole('list', { name: 'Les trois premiers' }).waitFor()
     },
   },
+  {
+    name: 'podium-metres',
+    path: '/podium?classement=voies',
+    as: 'CLIMBER',
+    prepare: (club) => {
+      clubPodium(club)
+      club.climbs.climbScore = 'METERS'
+    },
+    act: async (page) => {
+      await page.getByRole('radio', { name: 'Mètres' }).waitFor()
+    },
+  },
   { name: 'podium-vide', path: '/podium', as: 'CLIMBER' },
   { name: 'carnet', path: '/carnet', as: 'CLIMBER', prepare: marieSeason },
   {
@@ -1258,6 +1270,15 @@ export const CAPTURES: Capture[] = [
     as: 'BOARD',
     desktop: true,
     prepare: christmas,
+  },
+  {
+    name: 'gestion-podium',
+    path: '/gestion/podium',
+    as: 'BOARD',
+    desktop: true,
+    act: async (page) => {
+      await page.getByRole('radio', { name: 'Mètres' }).click()
+    },
   },
   {
     name: 'gestion-ambiances-eteinte',

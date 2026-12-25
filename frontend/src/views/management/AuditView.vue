@@ -24,6 +24,8 @@ const ROLE_VALUES = new Set(['TOURIST', 'CLIMBER', 'SETTER', 'BOARD', 'ADMIN'])
 /** Role changes store role codes: shown with their names. */
 function value(raw: string | undefined): string {
   if (raw === undefined) return '—'
+  // What the podium counts (D-134).
+  if (raw === 'ASCENTS' || raw === 'METERS') return t(`audit.climbScores.${raw}`)
   return ROLE_VALUES.has(raw) ? t(`roleNames.${raw as Role}`) : raw
 }
 

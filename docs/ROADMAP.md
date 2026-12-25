@@ -200,6 +200,11 @@ Découpée en deux PR (D-098), chacune fusionnée et testable sur le dev avant l
 - [ ] Essai en dev par la direction, puis release
 - [ ] Autres ambiances (Halloween, Pâques, compétition…) si le club en veut (D-132, à valider)
 
+## Version suivante — podium en mètres (D-134)
+
+- [x] Hauteur par corde, classement « Mètres », bascule voies / mètres par la direction (`feature/podium-metres-1.3.0`)
+- [ ] Hauteurs des cordes données par Willem, essai en dev, puis release
+
 ## Phase 9 — Après lancement (pas sans feu vert)
 
 - [ ] Passkeys, notifications push, graphiques de progression, classement pondéré, e-mail optionnel

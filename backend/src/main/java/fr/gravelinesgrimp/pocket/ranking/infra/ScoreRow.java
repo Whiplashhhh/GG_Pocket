@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /**
  * A member's score for a month, as counted by the database: {@code value} whole points, plus {@code
- * halves} half points (routes past their half, D-121).
+ * halves} half points (routes past their half, D-121; half metres, D-134).
  */
 public record ScoreRow(UUID memberId, String nickname, UUID avatarId, long value, long halves) {
 

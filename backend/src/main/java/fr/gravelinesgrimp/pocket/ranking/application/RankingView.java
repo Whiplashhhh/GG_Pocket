@@ -1,5 +1,6 @@
 package fr.gravelinesgrimp.pocket.ranking.application;
 
+import fr.gravelinesgrimp.pocket.ranking.domain.ClimbScore;
 import fr.gravelinesgrimp.pocket.ranking.domain.RankedScore;
 import fr.gravelinesgrimp.pocket.ranking.domain.RankingStatus;
 import fr.gravelinesgrimp.pocket.topo.application.MemberRefView;
@@ -11,8 +12,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * A month of the podium: both rankings, and where I stand.
+ * A month of the podium: its rankings, and where I stand.
  *
+ * @param climbScore which of {@code ascents} and {@code meters} the podium shows (D-134)
  * @param freezesAt when the month freezes; null once frozen
  * @param appearsInRankings false when I chose not to appear (then I am in no line)
  */
@@ -22,7 +24,9 @@ public record RankingView(
         Instant freezesAt,
         boolean appearsInRankings,
         Board sessions,
-        Board ascents) {
+        ClimbScore climbScore,
+        Board ascents,
+        Board meters) {
 
     /**
      * @param me my line, or null when I am not ranked

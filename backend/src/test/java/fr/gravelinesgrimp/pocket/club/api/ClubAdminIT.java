@@ -120,6 +120,52 @@ class ClubAdminIT {
     }
 
     @Test
+    void theAdminSetsTheHeightOfACordAndAnOlderAppLeavesItAlone() throws Exception {
+        var admin = members.create(Role.ADMIN);
+        var sector = sectorIds(admin).get(0);
+        var number = CORD_NUMBER.getAndIncrement();
+        var created =
+                cord(admin, post("/api/v1/admin/club/cords"), number, sector, false)
+                        .andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.heightM").value(12))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString(StandardCharsets.UTF_8);
+        String id = JsonPath.read(created, "$.id");
+        var uri = "/api/v1/admin/club/cords/" + id;
+
+        cordWithHeight(admin, uri, number, sector, 8)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.heightM").value(8));
+        cord(admin, put(uri), number, sector, false)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.heightM").value(8));
+        for (var refused : new int[] {0, 51}) {
+            cordWithHeight(admin, uri, number, sector, refused)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        }
+        // The migration: cords 1 to 3 hang in "Neutre 8 m", the others are 12 m until told.
+        mockMvc.perform(get("/api/v1/topo/config").with(as(admin)))
+                .andExpect(
+                        jsonPath("$.sectors[*].cords[?(@.number == 1)].heightM").value(contains(8)))
+                .andExpect(
+                        jsonPath("$.sectors[*].cords[?(@.number == 4)].heightM")
+                                .value(contains(12)));
+    }
+
+    private ResultActions cordWithHeight(
+            Member actor, String uri, int number, String sectorId, int heightM) throws Exception {
+        return mockMvc.perform(
+                put(uri).with(as(actor))
+                        .with(xsrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                "{\"number\": %d, \"sectorId\": \"%s\", \"active\": false, \"heightM\": %d}"
+                                        .formatted(number, sectorId, heightM)));
+    }
+
+    @Test
     void cordNumbersAreUniqueAndBetween1And99() throws Exception {
         var admin = members.create(Role.ADMIN);
         var sector = sectorIds(admin).get(0);

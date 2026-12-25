@@ -158,8 +158,8 @@ const SECTORS: Sector[] = [
     name: 'Négatif',
     position: 2,
     cords: [
-      { id: 'k3', number: 3, sectorId: 's-negatif', active: true },
-      { id: 'k4', number: 4, sectorId: 's-negatif', active: false },
+      { id: 'k3', number: 3, sectorId: 's-negatif', active: true, heightM: 12 },
+      { id: 'k4', number: 4, sectorId: 's-negatif', active: false, heightM: 12 },
     ],
   },
   {
@@ -167,8 +167,8 @@ const SECTORS: Sector[] = [
     name: 'Neutre',
     position: 1,
     cords: [
-      { id: 'k1', number: 1, sectorId: 's-neutre', active: true },
-      { id: 'k2', number: 2, sectorId: 's-neutre', active: true },
+      { id: 'k1', number: 1, sectorId: 's-neutre', active: true, heightM: 12 },
+      { id: 'k2', number: 2, sectorId: 's-neutre', active: true, heightM: 12 },
     ],
   },
 ]

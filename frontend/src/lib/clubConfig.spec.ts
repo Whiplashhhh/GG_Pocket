@@ -20,13 +20,13 @@ const CONFIG: TopoConfig = {
       id: 'b',
       name: 'Neutre 12 m',
       position: 2,
-      cords: [{ id: 'c4', number: 4, sectorId: 'b', active: true }],
+      cords: [{ id: 'c4', number: 4, sectorId: 'b', active: true, heightM: 12 }],
     },
     {
       id: 'a',
       name: 'Neutre 8 m',
       position: 1,
-      cords: [{ id: 'c1', number: 1, sectorId: 'a', active: true }],
+      cords: [{ id: 'c1', number: 1, sectorId: 'a', active: true, heightM: 12 }],
     },
     { id: 'c', name: 'Positif', position: 3, cords: [] },
   ],
@@ -75,16 +75,29 @@ describe('sector form', () => {
 describe('cord form', () => {
   it('suggests the number after the highest cord', () => {
     expect(suggestedCordNumber(CONFIG)).toBe(5)
-    expect(toCordForm(undefined, 'c', 5)).toEqual({ number: '5', sectorId: 'c', active: true })
+    expect(toCordForm(undefined, 'c', 5)).toEqual({
+      number: '5',
+      sectorId: 'c',
+      active: true,
+      heightM: '12',
+    })
   })
 
   it('takes a whole number from 1 to 99', () => {
-    expect(cordSettings({ number: '30', sectorId: 'c', active: false })).toEqual({
-      settings: { number: 30, sectorId: 'c', active: false },
+    expect(cordSettings({ number: '30', sectorId: 'c', active: false, heightM: '8' })).toEqual({
+      settings: { number: 30, sectorId: 'c', active: false, heightM: 8 },
     })
     for (const number of ['0', '100', '3.5', 'douze', '']) {
-      expect(cordSettings({ number, sectorId: 'c', active: true })).toEqual({
+      expect(cordSettings({ number, sectorId: 'c', active: true, heightM: '12' })).toEqual({
         errors: { number: { key: 'clubConfig.errors.cordNumber', params: { max: 99 } } },
+      })
+    }
+  })
+
+  it('takes a whole height from 1 to 50 m', () => {
+    for (const heightM of ['0', '51', '8,5', '']) {
+      expect(cordSettings({ number: '4', sectorId: 'c', active: true, heightM })).toEqual({
+        errors: { heightM: { key: 'clubConfig.errors.cordHeight', params: { max: 50 } } },
       })
     }
   })

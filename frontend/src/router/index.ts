@@ -291,6 +291,11 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'eventThemes.title', minRole: 'BOARD', wide: true },
       },
       {
+        path: 'podium',
+        component: () => import('@/views/management/RankingSettingsView.vue'),
+        meta: { titleKey: 'rankingSettings.title', minRole: 'BOARD', wide: true },
+      },
+      {
         path: 'codes',
         component: () => import('@/views/management/RegistrationCodesView.vue'),
         meta: { titleKey: 'codes.title', minRole: 'ADMIN', wide: true },

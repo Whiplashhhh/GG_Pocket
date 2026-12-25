@@ -31,6 +31,8 @@ public enum AuditAction {
     CLUB_DAYS_REOPENED,
     /** A seasonal theme switched on or off, its dates or its effects changed (D-132). */
     CLUB_THEME_UPDATED,
+    /** The podium now counts routes, or metres (D-134). */
+    CLUB_RANKING_UPDATED,
     /** By the daily job, without an actor: a year without a visit (D-119). */
     MEMBER_PUT_TO_SLEEP,
     /** By the daily job, without an actor: two years without a visit (D-119). */

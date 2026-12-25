@@ -12,9 +12,15 @@ public record CordResponse(
         @Schema(requiredMode = RequiredMode.REQUIRED) UUID id,
         @Schema(requiredMode = RequiredMode.REQUIRED) int number,
         @Schema(requiredMode = RequiredMode.REQUIRED) UUID sectorId,
-        @Schema(requiredMode = RequiredMode.REQUIRED) boolean active) {
+        @Schema(requiredMode = RequiredMode.REQUIRED) boolean active,
+        @Schema(
+                        requiredMode = RequiredMode.REQUIRED,
+                        description = "Height of its routes, in metres",
+                        example = "12")
+                int heightM) {
 
     static CordResponse from(CordView view) {
-        return new CordResponse(view.id(), view.number(), view.sectorId(), view.active());
+        return new CordResponse(
+                view.id(), view.number(), view.sectorId(), view.active(), view.heightM());
     }
 }

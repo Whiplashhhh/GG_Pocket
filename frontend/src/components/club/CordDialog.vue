@@ -15,7 +15,7 @@ import { focusFirstInvalid, serverFieldErrors, type FieldErrors, type Message } 
 
 /**
  * Adds a cord to a sector (`cord` null), or changes one: its number, its sector (the routes on
- * it follow), whether new routes can use it.
+ * it follow), its height, whether new routes can use it.
  */
 const props = defineProps<{
   cord: Cord | null
@@ -45,7 +45,7 @@ watch(open, (isOpen) => {
 function refused(error: unknown) {
   const split = serverFieldErrors(
     error,
-    ['number', 'sectorId', 'active'] as const,
+    ['number', 'sectorId', 'active', 'heightM'] as const,
     {},
     {
       ALREADY_EXISTS: 'number',
@@ -120,6 +120,14 @@ function text(message: Message | undefined): string | undefined {
           {{ sector.name }}
         </option>
       </SelectField>
+      <TextField
+        v-model="form.heightM"
+        :label="t('clubConfig.cordHeight')"
+        :hint="t('clubConfig.cordHeightHint')"
+        inputmode="numeric"
+        :maxlength="2"
+        :error="text(errors.heightM)"
+      />
       <CheckboxField v-model="form.active" :hint="t('clubConfig.cordActiveHint')">
         {{ t('clubConfig.cordActive') }}
       </CheckboxField>

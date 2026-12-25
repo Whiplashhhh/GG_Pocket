@@ -2,6 +2,20 @@
 
 Entrée la plus récente en haut. Chaque entrée : date, branche, fait, reste, prochaine action exacte, points bloquants.
 
+## 2026-12-25 — `feature/podium-metres-1.3.0`
+
+- **Fait** : podium en voies ou en mètres, au choix de la direction (D-134). Backend : V30 (`cord.height_m`, classement
+  figé `METERS`, `ranking_settings`), `GET/PUT /api/v1/admin/ranking-settings` (BOARD+), `climbScore` et `meters` dans
+  `GET /rankings`. Front : onglet « Mètres », écran `/gestion/podium`, hauteur dans la fiche d'une corde. Vérifié en
+  local dans des conteneurs Docker : `mvn verify`, lint, format, typecheck, Vitest, e2e et axe (iPhone et Desktop),
+  captures clair/sombre.
+- **Reste** : les numéros des cordes à 8 m (hors « Neutre 8 m »), l'essai en dev, puis la release (Willem).
+- **Prochaine action** : reporter les cordes à 8 m dans V30 tant que la PR n'est pas fusionnée (ensuite : Gestion › Club),
+  puis déployer en dev si Willem le demande.
+- **Bloquant** : la liste des cordes à 8 m. Le réglage reste sur « voies » d'ici là.
+
+---
+
 ## 2026-12-01 — `feature/themes-evenementiels-1.2.0`
 
 - **Fait** : essai en dev validé par le club. PR #95 fusionnée dans `main` (squash) à la demande de Willem.

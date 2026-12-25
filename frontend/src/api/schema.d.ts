@@ -279,6 +279,24 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/admin/ranking-settings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** What the podium counts (board+) */
+    get: operations['getRankingSettings']
+    /** Count routes or metres on the podium, for the whole club (board+) */
+    put: operations['updateRankingSettings']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/admin/registration-codes': {
     parameters: {
       query?: never
@@ -1124,7 +1142,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** One month of the podium: the sessions and routes rankings, and my lines */
+    /** One month of the podium: its rankings, and my lines */
     get: operations['getRanking']
     put?: never
     post?: never
@@ -1735,6 +1753,7 @@ export interface components {
         | 'CLUB_DAYS_CLOSED'
         | 'CLUB_DAYS_REOPENED'
         | 'CLUB_THEME_UPDATED'
+        | 'CLUB_RANKING_UPDATED'
         | 'MEMBER_PUT_TO_SLEEP'
         | 'MEMBER_DELETED_INACTIVE'
       /**
@@ -1766,6 +1785,7 @@ export interface components {
         | 'HOLD_COLOR'
         | 'CLOSED_DAY'
         | 'EVENT_THEME'
+        | 'RANKING'
     }
     /** @description Newest first. */
     AuditPage: {
@@ -1942,6 +1962,12 @@ export interface components {
     }
     Cord: {
       active: boolean
+      /**
+       * Format: int32
+       * @description Height of its routes, in metres
+       * @example 12
+       */
+      heightM: number
       /** Format: uuid */
       id: string
       /** Format: int32 */
@@ -1951,6 +1977,12 @@ export interface components {
     }
     CordSettings: {
       active: boolean
+      /**
+       * Format: int32
+       * @description Height of its routes, in metres; absent: unchanged (12 for a new cord)
+       * @example 12
+       */
+      heightM?: number
       /** Format: int32 */
       number: number
       /** Format: uuid */
@@ -2699,10 +2731,17 @@ export interface components {
       /** @description Topped ascents, every mode, repeats included, and half a point per route past its half */
       ascents: components['schemas']['RankingBoard']
       /**
+       * @description Which board to show next to the sessions, as the board chose; ASCENTS for a month frozen before the metres
+       * @enum {string}
+       */
+      climbScore: 'ASCENTS' | 'METERS'
+      /**
        * Format: date-time
        * @description When the month freezes; absent once frozen
        */
       freezesAt?: string
+      /** @description Metres climbed: the height of each topped route, half of it for a route past its half */
+      meters: components['schemas']['RankingBoard']
       /** @example 2026-10 */
       month: string
       /** @description Climbing days (two sessions on a day make one) */
@@ -2724,7 +2763,7 @@ export interface components {
       /** Format: int32 */
       rank: number
       /**
-       * @description Halves in the ascents ranking (a route past its half)
+       * @description Halves in the ascents and meters rankings (a route past its half)
        * @example 12.5
        */
       value: number
@@ -2734,6 +2773,13 @@ export interface components {
       month: string
       /** @enum {string} */
       status: 'LIVE' | 'PROVISIONAL' | 'FROZEN'
+    }
+    RankingSettings: {
+      /**
+       * @description What the podium counts next to the climbing days
+       * @enum {string}
+       */
+      climbScore: 'ASCENTS' | 'METERS'
     }
     ReactionCount: {
       /** Format: int32 */
@@ -3702,6 +3748,50 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ModerationPage']
+        }
+      }
+    }
+  }
+  getRankingSettings: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RankingSettings']
+        }
+      }
+    }
+  }
+  updateRankingSettings: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RankingSettings']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RankingSettings']
         }
       }
     }

@@ -29,6 +29,7 @@ class LiveRankings {
                 switch (kind) {
                     case SESSIONS -> rankings.countClimbingDays(from, to, MemberStatus.ACTIVE);
                     case ASCENTS -> rankings.countToppedAscents(from, to, MemberStatus.ACTIVE);
+                    case METERS -> rankings.sumClimbedMeters(from, to, MemberStatus.ACTIVE);
                 };
         return Ranking.of(rows.stream().map(ScoreRow::toScore).toList());
     }

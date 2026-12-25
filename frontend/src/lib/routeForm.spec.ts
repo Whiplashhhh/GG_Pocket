@@ -27,8 +27,8 @@ const CONFIG: TopoConfig = {
       name: 'Grand dévers',
       position: 2,
       cords: [
-        { id: 'c15', number: 15, sectorId: 's-devers', active: true },
-        { id: 'c16', number: 16, sectorId: 's-devers', active: false },
+        { id: 'c15', number: 15, sectorId: 's-devers', active: true, heightM: 12 },
+        { id: 'c16', number: 16, sectorId: 's-devers', active: false, heightM: 12 },
       ],
     },
     {
@@ -36,15 +36,15 @@ const CONFIG: TopoConfig = {
       name: 'Neutre 8 m',
       position: 1,
       cords: [
-        { id: 'c2', number: 2, sectorId: 's-neutre', active: true },
-        { id: 'c1', number: 1, sectorId: 's-neutre', active: true },
+        { id: 'c2', number: 2, sectorId: 's-neutre', active: true, heightM: 12 },
+        { id: 'c1', number: 1, sectorId: 's-neutre', active: true, heightM: 12 },
       ],
     },
     {
       id: 's-vide',
       name: 'Vieux pan',
       position: 3,
-      cords: [{ id: 'c30', number: 30, sectorId: 's-vide', active: false }],
+      cords: [{ id: 'c30', number: 30, sectorId: 's-vide', active: false, heightM: 12 }],
     },
   ],
   holdColors: [

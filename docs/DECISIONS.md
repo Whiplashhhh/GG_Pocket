@@ -1637,3 +1637,23 @@ D-043) ; confirmation quand on décoche « Plusieurs assureur·ses » avec des v
   Spring Session seulement (à faire aussi, mais ça ne corrige pas l'appli).
 - **Statut** : tranché par Claude.
 
+### D-134 — Podium : voies ou mètres, au choix de la direction
+- **Contexte** : demande de Willem (2026-12-22) : une voie de 8 m et une de 12 m rapportent le même point. Remplacer le
+  classement « Voies » par les mètres grimpés, en pouvant passer facilement de l'un à l'autre en prod.
+- **Choix** :
+  - **Hauteur par corde** (réponse de Willem) : `cord.height_m` (V30), entier de 1 à 50, réglé par l'admin dans Gestion ›
+    Club. Les cordes du secteur « Neutre 8 m » sont à 8 m, **toutes les autres à 12 m par défaut**. Côté requête,
+    `heightM` est facultatif (absent = inchangé) pour les applis encore en cache.
+  - **Score** : hauteur de la corde par voie topée, répétitions comprises ; la moitié pour une voie « plus de la moitié »
+    (suite de D-121). La hauteur est lue au moment du calcul : la corriger corrige les mois pas encore figés.
+  - **Bascule** : table `ranking_settings` (une seule ligne), `GET/PUT /api/v1/admin/ranking-settings` pour BOARD et
+    plus, écran `/gestion/podium`, journal `CLUB_RANKING_UPDATED`. Le réglage ne change que l'affichage : les deux
+    classements sont toujours calculés, renvoyés par l'API et figés chaque mois.
+  - **Mois figés avant V30** : ils n'ont pas de mètres et restent affichés en voies (`climbScore` de la réponse).
+  - **Au départ, le réglage est sur « voies »** : on ne publie pas des mètres faux tant que les hauteurs ne sont pas
+    vérifiées. Un mois figé avec de mauvaises hauteurs ne se corrige plus.
+- **Alternatives** : hauteur par secteur (un secteur peut mêler 8 et 12 m) ou par voie (à saisir à chaque ouverture) ;
+  trois onglets (Willem veut remplacer, pas ajouter) ; recalculer les anciens mois figés (contraire à D-103).
+- **À valider** : les numéros des cordes à 8 m hors du secteur « Neutre 8 m » ; la moitié des mètres pour « plus de la
+  moitié » ; le réglage de départ.
+- **Statut** : demandé par Willem, à essayer en dev.

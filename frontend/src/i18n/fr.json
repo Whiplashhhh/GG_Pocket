@@ -807,7 +807,8 @@
     "boardChoice": "Classement",
     "boards": {
       "sessions": "Séances",
-      "ascents": "Voies"
+      "ascents": "Voies",
+      "meters": "Mètres"
     },
     "status": {
       "LIVE": "En direct : ça bouge à chaque séance.",
@@ -816,11 +817,13 @@
     },
     "value": {
       "sessions": "Aucun jour | {n} jour | {n} jours",
-      "ascents": "Aucune voie | {n} voie | {n} voies"
+      "ascents": "Aucune voie | {n} voie | {n} voies",
+      "meters": "Aucun mètre | {n} m | {n} m"
     },
     "rule": {
       "sessions": "Un point par jour de grimpe : deux séances le même jour, ça reste un jour.",
-      "ascents": "Un point par voie topée, répétitions comprises. Lâchée au-delà de la moitié ? Un demi-point quand même (0,5)."
+      "ascents": "Un point par voie topée, répétitions comprises. Lâchée au-delà de la moitié ? Un demi-point quand même (0,5).",
+      "meters": "La hauteur de chaque voie topée, répétitions comprises : 8 m ou 12 m selon la corde. Lâchée au-delà de la moitié ? La moitié des mètres quand même."
     },
     "rank": "{rank}e",
     "rankFirst": "1er",
@@ -1255,7 +1258,8 @@
     "topoReview": "Bilan du topo",
     "guide": "Guide du club",
     "closedDays": "Jours de fermeture",
-    "eventThemes": "Ambiances de saison"
+    "eventThemes": "Ambiances de saison",
+    "ranking": "Podium"
   },
   "clubGuide": {
     "title": "Guide du club",
@@ -1406,7 +1410,8 @@
       "CLUB_DAYS_REOPENED": "{actor} a rouvert la salle : {target}",
       "MEMBER_PUT_TO_SLEEP": "Le compte de {target} s’est endormi : un an sans visite",
       "MEMBER_DELETED_INACTIVE": "Le compte de {target} a été supprimé : deux ans sans visite",
-      "CLUB_THEME_UPDATED": "{actor} a réglé l’ambiance « {target} »"
+      "CLUB_THEME_UPDATED": "{actor} a réglé l’ambiance « {target} »",
+      "CLUB_RANKING_UPDATED": "{actor} a réglé le podium : il compte maintenant les {after}"
     },
     "targets": {
       "MEMBER": "Membre",
@@ -1418,7 +1423,12 @@
       "CORD": "Corde",
       "HOLD_COLOR": "Couleur de prises",
       "CLOSED_DAY": "Jour de fermeture",
-      "EVENT_THEME": "Ambiance de saison"
+      "EVENT_THEME": "Ambiance de saison",
+      "RANKING": "Podium"
+    },
+    "climbScores": {
+      "ASCENTS": "voies",
+      "METERS": "mètres"
     }
   },
   "routesAdmin": {
@@ -1668,8 +1678,8 @@
     "sectorUpdated": "Secteur « {name} » mis à jour.",
     "cordsOf": "Cordes du secteur {name}",
     "cord": "Corde {number}",
-    "editCordNamed": "Modifier la corde {number}",
-    "editCordInactiveNamed": "Modifier la corde {number}, désactivée",
+    "editCordNamed": "Modifier la corde {number}, {height} m",
+    "editCordInactiveNamed": "Modifier la corde {number}, {height} m, désactivée",
     "addCordTo": "Ajouter une corde au secteur {name}",
     "addCord": "Corde",
     "createCordTitle": "Nouvelle corde",
@@ -1678,6 +1688,9 @@
     "cordNumberHint": "De 1 à 99, unique sur tout le mur.",
     "cordSector": "Secteur",
     "cordSectorHint": "Déplacer une corde ne touche pas aux voies : elles suivent leur corde.",
+    "cordHeight": "Hauteur en mètres",
+    "cordHeightHint": "Ce que rapporte une voie topée quand le podium compte les mètres.",
+    "cordHeightShort": "{height} m",
     "cordActive": "Corde active",
     "cordActiveHint": "Une corde désactivée n’est plus proposée pour les nouvelles voies ; celles qui y sont déjà ne bougent pas.",
     "cordCreated": "Corde {number} ajoutée.",
@@ -1706,7 +1719,8 @@
     "gradesFixed": "Les cotations sont fixes, de 4a à 7c+ (des « + » dès 5b, des « - » dès 6b) : elles servent aux tris, aux filtres et bientôt aux classements. Pour en ajouter une, vois avec l’équipe de l’appli.",
     "errors": {
       "cordNumber": "Un numéro entier entre 1 et {max}.",
-      "hex": "Un code couleur du type #F28C28."
+      "hex": "Un code couleur du type #F28C28.",
+      "cordHeight": "Une hauteur entière entre 1 et {max} mètres."
     }
   },
   "closedDays": {
@@ -1765,6 +1779,18 @@
       "live": "C’est parti, tout le club est dans l’ambiance !",
       "scheduled": "C’est programmé : l’ambiance arrivera toute seule le jour venu.",
       "over": "Enregistré, mais les dates sont passées : personne ne la voit."
+    }
+  },
+  "rankingSettings": {
+    "title": "Podium",
+    "intro": "À côté des séances, le podium compte soit les voies, soit les mètres. Ton choix vaut pour tout le club, tout de suite.",
+    "choice": "Le podium compte",
+    "history": "Rien ne se perd : les deux scores sont calculés et gardés chaque mois, tu peux changer d’avis quand tu veux. Seuls les mois figés avant l’arrivée des mètres restent en voies.",
+    "heights": "Les mètres suivent la hauteur de chaque corde. Vérifie-les avant le 8 du mois : c’est là que le mois précédent se fige pour de bon.",
+    "heightsLink": "Voir les hauteurs des cordes",
+    "saved": {
+      "ASCENTS": "C’est réglé : le podium compte les voies.",
+      "METERS": "C’est réglé : le podium compte les mètres. Vive les grandes voies !"
     }
   },
   "season": {

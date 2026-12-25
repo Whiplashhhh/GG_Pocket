@@ -153,7 +153,7 @@ class RouteIT {
     void inactiveCordsAndColoursTakeNoNewRoute() throws Exception {
         var setter = members.create(Role.SETTER);
         var sectorId = cords.findById(routes.cordId(1)).orElseThrow().sectorId();
-        var cord = cords.saveAndFlush(new Cord(CORD_NUMBER.getAndIncrement(), sectorId, false));
+        var cord = cords.saveAndFlush(new Cord(CORD_NUMBER.getAndIncrement(), sectorId, false, 12));
         var color =
                 holdColors.saveAndFlush(
                         new HoldColor(
@@ -195,10 +195,10 @@ class RouteIT {
     void aRouteKeepsItsCordWhenTheCordIsDeactivated() throws Exception {
         var setter = members.create(Role.SETTER);
         var sectorId = cords.findById(routes.cordId(1)).orElseThrow().sectorId();
-        var cord = cords.saveAndFlush(new Cord(CORD_NUMBER.getAndIncrement(), sectorId, true));
+        var cord = cords.saveAndFlush(new Cord(CORD_NUMBER.getAndIncrement(), sectorId, true, 12));
         var draft = onCord(setter, cord.id(), color("Vert"));
         var route = routeRepository.saveAndFlush(new Route(draft, setter.id()));
-        cord.update(cord.number(), sectorId, false);
+        cord.update(cord.number(), sectorId, false, 12);
         cords.saveAndFlush(cord);
 
         save(setter, put("/api/v1/routes/" + route.id()), draft)

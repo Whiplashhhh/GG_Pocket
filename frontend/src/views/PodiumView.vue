@@ -35,10 +35,10 @@ import {
 } from '@/lib/podium'
 
 /**
- * Spec §8.7: the two rankings of a month, the top three on a podium, then everyone else. My place
+ * Spec §8.7: the two rankings of a month (days, then routes or metres as the board chose, D-134), the top three on a podium, then everyone else. My place
  * stays in sight: when my line scrolls away, a bar above the tab bar recalls it.
  */
-type Board = 'sessions' | 'ascents'
+type Tab = 'sessions' | 'climbs'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -50,31 +50,36 @@ const monthTitleId = useId()
 const restTitleId = useId()
 
 const month = computed(() => parseMonthQuery(route.query, today))
-const board = computed<Board>(() => (route.query.classement === 'voies' ? 'ascents' : 'sessions'))
+const tab = computed<Tab>(() => (route.query.classement === 'voies' ? 'climbs' : 'sessions'))
 const ranking = useRanking(month)
+/** A month frozen before the metres existed keeps its routes, whatever the board chose since. */
+const climbBoard = computed(() =>
+  ranking.data.value?.climbScore === 'METERS' ? 'meters' : 'ascents',
+)
+const board = computed(() => (tab.value === 'climbs' ? climbBoard.value : 'sessions'))
 const months = useRankingMonths()
 
-function show(next: { month?: Month; board?: Board }) {
+function show(next: { month?: Month; tab?: Tab }) {
   const shownMonth = next.month ?? month.value
-  const shownBoard = next.board ?? board.value
+  const shownTab = next.tab ?? tab.value
   void router.replace({
     path: '/podium',
     query: {
       ...(shownMonth === today.slice(0, 7) ? {} : { mois: shownMonth }),
-      ...(shownBoard === 'ascents' ? { classement: 'voies' } : {}),
+      ...(shownTab === 'climbs' ? { classement: 'voies' } : {}),
     },
   })
 }
 
-const boardModel = computed<Board>({
-  get: () => board.value,
+const tabModel = computed<Tab>({
+  get: () => tab.value,
   set: (value) => {
-    show({ board: value })
+    show({ tab: value })
   },
 })
-const boardOptions = computed(() => [
+const tabOptions = computed(() => [
   { value: 'sessions' as const, label: t('podium.boards.sessions') },
-  { value: 'ascents' as const, label: t('podium.boards.ascents') },
+  { value: 'climbs' as const, label: t(`podium.boards.${climbBoard.value}`) },
 ])
 
 /** The oldest month with rankings: no going further back. */
@@ -108,7 +113,7 @@ function rankLabel(rank: number): string {
   return rank === 1 ? t('podium.rankFirst') : t('podium.rank', { rank })
 }
 
-/** « 12,5 voies »: the « Voies » ranking keeps halves (D-121). */
+/** « 12,5 voies », « 28 m »: both keep halves (D-121, D-134). */
 function valueLabel(value: number): string {
   return t(`podium.value.${board.value}`, { n: formatScore(value) }, scorePlural(value))
 }
@@ -194,10 +199,10 @@ const columnClass: Record<number, string> = {
         {{ statusText }}
       </p>
       <SegmentedControl
-        v-model="boardModel"
+        v-model="tabModel"
         class="mt-2"
         :label="t('podium.boardChoice')"
-        :options="boardOptions"
+        :options="tabOptions"
         stretch
       />
       <p class="mt-2 text-sm text-ink-muted">{{ t(`podium.rule.${board}`) }}</p>

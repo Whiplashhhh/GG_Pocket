@@ -670,6 +670,56 @@
         ]
       }
     },
+    "/api/v1/admin/ranking-settings": {
+      "get": {
+        "operationId": "getRankingSettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingSettings"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "What the podium counts (board+)",
+        "tags": [
+          "Club admin"
+        ]
+      },
+      "put": {
+        "operationId": "updateRankingSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankingSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingSettings"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Count routes or metres on the podium, for the whole club (board+)",
+        "tags": [
+          "Club admin"
+        ]
+      }
+    },
     "/api/v1/admin/registration-codes": {
       "get": {
         "operationId": "listRegistrationCodes",
@@ -2173,7 +2223,7 @@
             "description": "OK"
           }
         },
-        "summary": "One month of the podium: the sessions and routes rankings, and my lines",
+        "summary": "One month of the podium: its rankings, and my lines",
         "tags": [
           "Rankings"
         ]
@@ -3487,10 +3537,10 @@
           },
           "theme": {
             "type": "string",
+            "description": "Absent when there is no theme today",
             "enum": [
               "CHRISTMAS"
-            ],
-            "description": "Absent when there is no theme today"
+            ]
           }
         },
         "required": [
@@ -3673,6 +3723,7 @@
               "CLUB_DAYS_CLOSED",
               "CLUB_DAYS_REOPENED",
               "CLUB_THEME_UPDATED",
+              "CLUB_RANKING_UPDATED",
               "MEMBER_PUT_TO_SLEEP",
               "MEMBER_DELETED_INACTIVE"
             ]
@@ -3720,7 +3771,8 @@
               "CORD",
               "HOLD_COLOR",
               "CLOSED_DAY",
-              "EVENT_THEME"
+              "EVENT_THEME",
+              "RANKING"
             ]
           }
         },
@@ -4072,6 +4124,12 @@
           "active": {
             "type": "boolean"
           },
+          "heightM": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Height of its routes, in metres",
+            "example": 12
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -4087,6 +4145,7 @@
         },
         "required": [
           "active",
+          "heightM",
           "id",
           "number",
           "sectorId"
@@ -4097,6 +4156,14 @@
         "properties": {
           "active": {
             "type": "boolean"
+          },
+          "heightM": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Height of its routes, in metres; absent: unchanged (12 for a new cord)",
+            "example": 12,
+            "maximum": 50,
+            "minimum": 1
           },
           "number": {
             "type": "integer",
@@ -6219,10 +6286,22 @@
             "$ref": "#/components/schemas/RankingBoard",
             "description": "Topped ascents, every mode, repeats included, and half a point per route past its half"
           },
+          "climbScore": {
+            "type": "string",
+            "description": "Which board to show next to the sessions, as the board chose; ASCENTS for a month frozen before the metres",
+            "enum": [
+              "ASCENTS",
+              "METERS"
+            ]
+          },
           "freezesAt": {
             "type": "string",
             "format": "date-time",
             "description": "When the month freezes; absent once frozen"
+          },
+          "meters": {
+            "$ref": "#/components/schemas/RankingBoard",
+            "description": "Metres climbed: the height of each topped route, half of it for a route past its half"
           },
           "month": {
             "type": "string",
@@ -6245,6 +6324,8 @@
         "required": [
           "appearsInRankings",
           "ascents",
+          "climbScore",
+          "meters",
           "month",
           "sessions",
           "status"
@@ -6281,7 +6362,7 @@
           },
           "value": {
             "type": "number",
-            "description": "Halves in the ascents ranking (a route past its half)",
+            "description": "Halves in the ascents and meters rankings (a route past its half)",
             "example": 12.5
           }
         },
@@ -6310,6 +6391,22 @@
         "required": [
           "month",
           "status"
+        ]
+      },
+      "RankingSettings": {
+        "type": "object",
+        "properties": {
+          "climbScore": {
+            "type": "string",
+            "description": "What the podium counts next to the climbing days",
+            "enum": [
+              "ASCENTS",
+              "METERS"
+            ]
+          }
+        },
+        "required": [
+          "climbScore"
         ]
       },
       "ReactionCount": {

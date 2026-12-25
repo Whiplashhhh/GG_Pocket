@@ -31,7 +31,7 @@ class RankingController {
     @GetMapping
     @Operation(
             operationId = "getRanking",
-            summary = "One month of the podium: the sessions and routes rankings, and my lines")
+            summary = "One month of the podium: its rankings, and my lines")
     RankingResponse get(
             @Parameter(hidden = true) @AuthenticationPrincipal MemberPrincipal me,
             @Parameter(description = "YYYY-MM, this month by default; never a future month")

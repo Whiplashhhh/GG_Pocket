@@ -18,6 +18,7 @@ public class Cord extends TimestampedEntity {
 
     public static final int MIN_NUMBER = 1;
     public static final int MAX_NUMBER = 99;
+    public static final int DEFAULT_HEIGHT_M = 12;
 
     @Column(nullable = false)
     private int number;
@@ -29,20 +30,26 @@ public class Cord extends TimestampedEntity {
     @Column(nullable = false)
     private boolean active;
 
+    /** How high its routes go, in metres: what a top is worth on the podium (D-134). */
+    @Column(name = "height_m", nullable = false)
+    private int heightM;
+
     protected Cord() {
         // for JPA
     }
 
-    public Cord(int number, UUID sectorId, boolean active) {
+    public Cord(int number, UUID sectorId, boolean active, int heightM) {
         this.number = number;
         this.sectorId = sectorId;
         this.active = active;
+        this.heightM = heightM;
     }
 
-    public void update(int number, UUID sectorId, boolean active) {
+    public void update(int number, UUID sectorId, boolean active, int heightM) {
         this.number = number;
         this.sectorId = sectorId;
         this.active = active;
+        this.heightM = heightM;
     }
 
     public int number() {
@@ -55,5 +62,9 @@ public class Cord extends TimestampedEntity {
 
     public boolean active() {
         return active;
+    }
+
+    public int heightM() {
+        return heightM;
     }
 }

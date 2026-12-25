@@ -118,6 +118,10 @@ class AuthorizationMatrixIT {
                     new Endpoint(HttpMethod.GET, "/api/v1/admin/themes", null, Role.BOARD),
                     new Endpoint(
                             HttpMethod.PUT, "/api/v1/admin/themes/CHRISTMAS", "{}", Role.BOARD),
+                    new Endpoint(
+                            HttpMethod.GET, "/api/v1/admin/ranking-settings", null, Role.BOARD),
+                    new Endpoint(
+                            HttpMethod.PUT, "/api/v1/admin/ranking-settings", "{}", Role.BOARD),
                     new Endpoint(HttpMethod.POST, "/api/v1/admin/club/sectors", "{}", Role.ADMIN),
                     new Endpoint(
                             HttpMethod.PUT,
