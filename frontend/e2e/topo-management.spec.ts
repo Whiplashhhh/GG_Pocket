@@ -240,9 +240,11 @@ test.describe('the admin', () => {
     await page.getByRole('button', { name: 'Ajouter une corde au secteur Petit toit' }).click()
     const cord = page.getByRole('dialog', { name: 'Nouvelle corde' })
     await expect(cord.getByLabel('Numéro de corde')).toHaveValue('30')
+    await expect(cord.getByLabel('Hauteur en mètres')).toHaveValue('12')
+    await cord.getByLabel('Hauteur en mètres').fill('8')
     await cord.getByRole('button', { name: 'Enregistrer' }).click()
     await expect(page.getByText('Corde 30 ajoutée.')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Modifier la corde 30' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Modifier la corde 30, 8 m' })).toBeVisible()
 
     // A new hold colour; a second « Bleu » is refused.
     await page.getByRole('button', { name: 'Ajouter une couleur' }).click()

@@ -45,7 +45,7 @@ public class ClubConfigService {
     public record SectorView(
             UUID id, String name, int position, String description, List<CordView> cords) {}
 
-    public record CordView(UUID id, int number, UUID sectorId, boolean active) {}
+    public record CordView(UUID id, int number, UUID sectorId, boolean active, int heightM) {}
 
     public record HoldColorView(
             UUID id, String label, String hex, boolean multicolor, boolean active, int position) {}
@@ -54,7 +54,10 @@ public class ClubConfigService {
 
     public record SectorSettings(String name, String description) {}
 
-    public record CordSettings(int number, UUID sectorId, boolean active) {}
+    /**
+     * @param heightM null when the caller does not know about heights (an app still in cache)
+     */
+    public record CordSettings(int number, UUID sectorId, boolean active, Integer heightM) {}
 
     public record HoldColorSettings(String label, String hex, boolean multicolor, boolean active) {}
 
@@ -152,7 +155,8 @@ public class ClubConfigService {
         var actor = load(actorId);
         var sector = loadSector(settings.sectorId());
         checkCordNumber(settings.number(), NO_ID);
-        var cord = cords.save(new Cord(settings.number(), sector.id(), settings.active()));
+        var height = settings.heightM() == null ? Cord.DEFAULT_HEIGHT_M : settings.heightM();
+        var cord = cords.save(new Cord(settings.number(), sector.id(), settings.active(), height));
         auditLog.record(
                 actor,
                 AuditAction.CLUB_CORD_CREATED,
@@ -175,7 +179,8 @@ public class ClubConfigService {
         var sector = loadSector(settings.sectorId());
         checkCordNumber(settings.number(), cordId);
         var before = describe(cord, loadSector(cord.sectorId()));
-        cord.update(settings.number(), sector.id(), settings.active());
+        var height = settings.heightM() == null ? cord.heightM() : settings.heightM();
+        cord.update(settings.number(), sector.id(), settings.active(), height);
         auditLog.record(
                 actor,
                 AuditAction.CLUB_CORD_UPDATED,
@@ -280,6 +285,8 @@ public class ClubConfigService {
                 + " in "
                 + sector.name()
                 + ", "
+                + cord.heightM()
+                + " m, "
                 + (cord.active() ? "active" : "inactive");
     }
 
@@ -331,7 +338,8 @@ public class ClubConfigService {
     }
 
     private static CordView toCordView(Cord cord) {
-        return new CordView(cord.id(), cord.number(), cord.sectorId(), cord.active());
+        return new CordView(
+                cord.id(), cord.number(), cord.sectorId(), cord.active(), cord.heightM());
     }
 
     private static HoldColorView toHoldColorView(HoldColor color) {

@@ -10,6 +10,7 @@ import {
   Settings2,
   Snowflake,
   Ticket,
+  Trophy,
   Users,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
@@ -29,6 +30,7 @@ export interface ManagementSection {
     | 'management.audit'
     | 'management.closedDays'
     | 'management.eventThemes'
+    | 'management.ranking'
     | 'management.codes'
     | 'management.club'
     | 'management.guide'
@@ -78,6 +80,7 @@ export const SECTIONS: readonly ManagementSection[] = [
     icon: Snowflake,
     minRole: 'BOARD',
   },
+  { to: '/gestion/podium', labelKey: 'management.ranking', icon: Trophy, minRole: 'BOARD' },
   { to: '/gestion/codes', labelKey: 'management.codes', icon: Ticket, minRole: 'ADMIN' },
   { to: '/gestion/club', labelKey: 'management.club', icon: Settings2, minRole: 'ADMIN' },
   { to: '/gestion/guide', labelKey: 'management.guide', icon: BookOpen, minRole: 'SETTER' },

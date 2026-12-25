@@ -5,6 +5,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les v
 
 ## Non publié
 
+### Ajouté
+
+- **Le podium peut compter les mètres** : à la place des voies, chaque voie topée rapporte sa hauteur, 8 m ou 12 m
+  selon la corde. Celui qui enchaîne les grandes voies n’est plus à égalité avec celui qui campe sur les petites.
+  Lâchée au-delà de la moitié ? La moitié des mètres quand même.
+- **Pour la direction** : « Podium » dans l’espace gestion. Voies ou mètres, on change quand on veut, sans rien perdre.
+- **Pour la présidence** : chaque corde a sa hauteur, à régler dans Gestion › Club.
+
 ## 1.3.0 — 2026-12-01
 
 ### Ajouté

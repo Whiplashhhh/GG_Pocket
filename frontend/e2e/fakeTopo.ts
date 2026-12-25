@@ -294,7 +294,13 @@ export class FakeTopo {
         id,
         name,
         position: index + 1,
-        cords: numbers.map((number) => ({ id: nextId(), number, sectorId: id, active: true })),
+        cords: numbers.map((number) => ({
+          id: nextId(),
+          number,
+          sectorId: id,
+          active: true,
+          heightM: name === 'Neutre 8 m' ? 8 : 12,
+        })),
       }
     })
     const grades = GRADES.map((code, index) => ({ id: nextId(), code, rank: index + 1 }))
@@ -345,6 +351,12 @@ export class FakeTopo {
       if (color === undefined) throw new Error(`No colour ${label}`)
       return { id: color.id, label: color.label, hex: color.hex, multicolor: color.multicolor }
     })
+  }
+
+  /** Metres a top of this route is worth (D-134): the height of its cord. */
+  heightOf(routeId: string): number {
+    const route = this.routes.find((candidate) => candidate.id === routeId)
+    return this.cords().find((cord) => cord.number === route?.cordNumber)?.heightM ?? 12
   }
 
   summary(me: TopoMember, route: FakeRoute): Schemas['RouteSummary'] {
@@ -568,12 +580,22 @@ export class FakeTopo {
         return invalid
       }
       if (sector === undefined || typeof sent.active !== 'boolean') return invalid
+      const height = sent.heightM
+      if (height !== undefined && (typeof height !== 'number' || height < 1 || height > 50)) {
+        return invalid
+      }
       if (this.cords().some((cord) => cord.id !== id && cord.number === number)) {
         return problem(409, 'ALREADY_EXISTS')
       }
       let cord = this.cords().find((candidate) => candidate.id === id)
       if (method === 'POST') {
-        cord = { id: this.nextId(), number, sectorId: sector.id, active: sent.active }
+        cord = {
+          id: this.nextId(),
+          number,
+          sectorId: sector.id,
+          active: sent.active,
+          heightM: height ?? 12,
+        }
         this.audit(me, 'CLUB_CORD_CREATED', String(number))
       } else if (cord === undefined) {
         return problem(404, 'NOT_FOUND')
@@ -581,7 +603,12 @@ export class FakeTopo {
         // The routes follow their cord, renumbered or moved.
         const before = cord.number
         for (const route of this.routes) if (route.cordNumber === before) route.cordNumber = number
-        Object.assign(cord, { number, sectorId: sector.id, active: sent.active })
+        Object.assign(cord, {
+          number,
+          sectorId: sector.id,
+          active: sent.active,
+          heightM: height ?? cord.heightM,
+        })
         this.audit(me, 'CLUB_CORD_UPDATED', String(number))
       }
       const saved = cord

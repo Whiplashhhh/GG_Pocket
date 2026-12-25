@@ -12,6 +12,9 @@ export const SECTOR_NAME_MAX = 60
 export const SECTOR_DESCRIPTION_MAX = 160
 export const COLOR_LABEL_MAX = 30
 export const CORD_NUMBER_MAX = 99
+export const CORD_HEIGHT_MAX = 50
+/** The height of a new cord: most of the wall (D-134). */
+const CORD_HEIGHT_DEFAULT = 12
 export const HEX_PATTERN = /^#[0-9A-Fa-f]{6}$/
 
 /** Sectors in their order on the wall, from left to right. */
@@ -74,6 +77,8 @@ export interface CordForm {
   number: string
   sectorId: string
   active: boolean
+  /** In metres: what a top is worth on the podium (D-134). */
+  heightM: string
 }
 
 /** The next number after the highest cord: what a new cord usually gets. */
@@ -87,6 +92,7 @@ export function toCordForm(cord: Cord | undefined, sectorId: string, number?: nu
     number: String(cord?.number ?? number ?? ''),
     sectorId: cord?.sectorId ?? sectorId,
     active: cord?.active ?? true,
+    heightM: String(cord?.heightM ?? CORD_HEIGHT_DEFAULT),
   }
 }
 
@@ -101,8 +107,19 @@ export function cordSettings(
   if (form.sectorId === '') {
     errors.sectorId = { key: 'validation.required' }
   }
+  const height = form.heightM.trim()
+  if (!/^\d{1,2}$/.test(height) || Number(height) < 1 || Number(height) > CORD_HEIGHT_MAX) {
+    errors.heightM = { key: 'clubConfig.errors.cordHeight', params: { max: CORD_HEIGHT_MAX } }
+  }
   if (Object.keys(errors).length > 0) return { errors }
-  return { settings: { number: Number(number), sectorId: form.sectorId, active: form.active } }
+  return {
+    settings: {
+      number: Number(number),
+      sectorId: form.sectorId,
+      active: form.active,
+      heightM: Number(height),
+    },
+  }
 }
 
 export interface HoldColorForm {

@@ -1,6 +1,7 @@
 package fr.gravelinesgrimp.pocket.ranking.api;
 
 import fr.gravelinesgrimp.pocket.ranking.application.RankingView;
+import fr.gravelinesgrimp.pocket.ranking.domain.ClimbScore;
 import fr.gravelinesgrimp.pocket.ranking.domain.RankingStatus;
 import fr.gravelinesgrimp.pocket.topo.api.MemberRefResponse;
 
@@ -32,9 +33,21 @@ public record RankingResponse(
         @Schema(
                         requiredMode = RequiredMode.REQUIRED,
                         description =
+                                "Which board to show next to the sessions, as the board chose;"
+                                        + " ASCENTS for a month frozen before the metres")
+                ClimbScore climbScore,
+        @Schema(
+                        requiredMode = RequiredMode.REQUIRED,
+                        description =
                                 "Topped ascents, every mode, repeats included, and half a point"
                                         + " per route past its half")
-                Board ascents) {
+                Board ascents,
+        @Schema(
+                        requiredMode = RequiredMode.REQUIRED,
+                        description =
+                                "Metres climbed: the height of each topped route, half of it for a"
+                                        + " route past its half")
+                Board meters) {
 
     @Schema(name = "RankingBoard")
     public record Board(
@@ -57,7 +70,8 @@ public record RankingResponse(
             @Schema(requiredMode = RequiredMode.REQUIRED) MemberRefResponse member,
             @Schema(
                             requiredMode = RequiredMode.REQUIRED,
-                            description = "Halves in the ascents ranking (a route past its half)",
+                            description =
+                                    "Halves in the ascents and meters rankings (a route past its half)",
                             example = "12.5")
                     BigDecimal value) {
 
@@ -83,6 +97,8 @@ public record RankingResponse(
                 view.freezesAt(),
                 view.appearsInRankings(),
                 Board.from(view.sessions()),
-                Board.from(view.ascents()));
+                view.climbScore(),
+                Board.from(view.ascents()),
+                Board.from(view.meters()));
     }
 }

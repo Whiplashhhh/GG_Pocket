@@ -184,20 +184,31 @@ function move(sector: Sector, offset: -1 | 1) {
             <li v-for="cord in sector.cords" :key="cord.id">
               <button
                 type="button"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border-2 px-2 text-xl font-cord hover:bg-surface-sunken"
+                class="inline-flex min-h-11 min-w-11 flex-col items-center justify-center rounded-control border-2 px-2 py-1 hover:bg-surface-sunken"
                 :class="
                   cord.active
                     ? 'border-ink text-ink'
-                    : 'border-rule bg-surface-sunken text-ink-muted line-through'
-                "
-                :aria-label="
-                  t(cord.active ? 'clubConfig.editCordNamed' : 'clubConfig.editCordInactiveNamed', {
-                    number: cord.number,
-                  })
+                    : 'border-rule bg-surface-sunken text-ink-muted'
                 "
                 @click="editCord(cord, sector.id)"
               >
-                {{ cord.number }}
+                <!-- Named by its content, which shows the number and the height (WCAG 2.5.3). -->
+                <span class="sr-only">{{
+                  t(cord.active ? 'clubConfig.editCordNamed' : 'clubConfig.editCordInactiveNamed', {
+                    number: cord.number,
+                    height: cord.heightM,
+                  })
+                }}</span>
+                <span
+                  aria-hidden="true"
+                  class="text-xl font-cord leading-none"
+                  :class="cord.active ? '' : 'line-through'"
+                >
+                  {{ cord.number }}
+                </span>
+                <span class="text-micro text-ink-muted" aria-hidden="true">
+                  {{ t('clubConfig.cordHeightShort', { height: cord.heightM }) }}
+                </span>
               </button>
             </li>
             <li>

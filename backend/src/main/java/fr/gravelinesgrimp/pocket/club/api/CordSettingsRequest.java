@@ -15,9 +15,17 @@ import java.util.UUID;
 public record CordSettingsRequest(
         @Schema(requiredMode = RequiredMode.REQUIRED) @Min(1) @Max(99) int number,
         @Schema(requiredMode = RequiredMode.REQUIRED) @NotNull UUID sectorId,
-        @Schema(requiredMode = RequiredMode.REQUIRED) boolean active) {
+        @Schema(requiredMode = RequiredMode.REQUIRED) boolean active,
+        @Schema(
+                        description =
+                                "Height of its routes, in metres; absent: unchanged (12 for a new"
+                                        + " cord)",
+                        example = "12")
+                @Min(1)
+                @Max(50)
+                Integer heightM) {
 
     CordSettings toSettings() {
-        return new CordSettings(number, sectorId, active);
+        return new CordSettings(number, sectorId, active, heightM);
     }
 }

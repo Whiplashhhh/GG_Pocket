@@ -10,5 +10,6 @@ public enum AuditTargetType {
     CORD,
     HOLD_COLOR,
     CLOSED_DAY,
-    EVENT_THEME
+    EVENT_THEME,
+    RANKING
 }

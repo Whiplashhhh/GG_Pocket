@@ -62,6 +62,8 @@ export class FakeSessions implements AscentSource {
   authorBadges: (id: string) => Schemas['ShownBadge'][] = () => []
   /** What the next created session unlocks, as the server's badge engine would say. */
   nextUnlocks: Schemas['BadgeLibraryEntry']['code'][] = []
+  /** What the board chose to count on the podium (D-134). */
+  climbScore: Schemas['Ranking']['climbScore'] = 'ASCENTS'
 
   constructor(
     private readonly nextId: () => string,
@@ -227,15 +229,17 @@ export class FakeSessions implements AscentSource {
   private ranking(me: TopoMember, month: string): Schemas['Ranking'] {
     const days = new Map<string, Set<string>>()
     const topped = new Map<string, number>()
+    const meters = new Map<string, number>()
     for (const session of this.sessions) {
       if (!session.climbedOn.startsWith(month) || !this.inRankings(session.memberId)) continue
       days.set(session.memberId, (days.get(session.memberId) ?? new Set()).add(session.climbedOn))
       // A route past its half is worth half a point (D-121).
-      const points = session.ascents.reduce(
-        (sum, a) => sum + (a.topped ? 1 : a.pastHalf === true ? 0.5 : 0),
-        0,
-      )
-      topped.set(session.memberId, (topped.get(session.memberId) ?? 0) + points)
+      for (const ascent of session.ascents) {
+        const points = ascent.topped ? 1 : ascent.pastHalf === true ? 0.5 : 0
+        const height = this.topo.heightOf(ascent.routeId)
+        topped.set(session.memberId, (topped.get(session.memberId) ?? 0) + points)
+        meters.set(session.memberId, (meters.get(session.memberId) ?? 0) + points * height)
+      }
     }
     const board = (scores: Map<string, number>): Schemas['RankingBoard'] => {
       const sorted = [...scores.entries()]
@@ -266,7 +270,9 @@ export class FakeSessions implements AscentSource {
         : { freezesAt: `${next.toISOString().slice(0, 7)}-08T03:00:00Z` }),
       appearsInRankings: this.inRankings(me.id),
       sessions: board(new Map([...days.entries()].map(([id, set]) => [id, set.size]))),
+      climbScore: this.climbScore,
       ascents: board(topped),
+      meters: board(meters),
     }
   }
 

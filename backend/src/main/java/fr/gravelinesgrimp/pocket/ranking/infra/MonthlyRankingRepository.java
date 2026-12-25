@@ -47,6 +47,23 @@ public interface MonthlyRankingRepository extends JpaRepository<MonthlyRankingSn
                     + " group by m.id, m.nickname, m.avatarId")
     List<ScoreRow> countToppedAscents(LocalDate from, LocalDate to, MemberStatus active);
 
+    /**
+     * Metres climbed between two days (D-134): the height of the cord for a topped route, half of
+     * it for a route past its half. Counted in half metres, to stay whole.
+     */
+    @Query(
+            "select new fr.gravelinesgrimp.pocket.ranking.infra.ScoreRow("
+                    + "m.id, m.nickname, m.avatarId, 0L,"
+                    + " sum(case when a.topped = true then 2 * c.heightM else c.heightM end))"
+                    + " from ClimbingSession s join s.ascents a join Member m on m.id = s.memberId"
+                    + " join Route r on r.id = a.routeId join Cord c on c.id = r.cordId"
+                    + " where s.climbedOn between :from and :to"
+                    + " and (a.topped = true or a.pastHalf = true)"
+                    + " and m.status = :active and m.validatedAt is not null"
+                    + " and m.appearsInRankings = true"
+                    + " group by m.id, m.nickname, m.avatarId")
+    List<ScoreRow> sumClimbedMeters(LocalDate from, LocalDate to, MemberStatus active);
+
     /** The first day anyone climbed: the rankings go back to its month. */
     @Query("select min(s.climbedOn) from ClimbingSession s")
     Optional<LocalDate> findFirstClimbingDay();

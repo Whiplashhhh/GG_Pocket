@@ -24,6 +24,10 @@ function climbs(club: FakeClub, member: FakeMember, days: number, topped = 1) {
   }
 }
 
+/** On a cord of 8 m, and on one of 12 m. */
+const LOW = 'OH purée !'
+const HIGH = 'Réglisse'
+
 const podium = (page: Page) => page.getByRole('list', { name: 'Les trois premiers' })
 const rest = (page: Page) => page.getByRole('region', { name: 'La suite du classement' })
 
@@ -119,4 +123,57 @@ test.describe('podium', () => {
     await page.getByRole('link', { name: 'Changer d’avis' }).click()
     await expect(page).toHaveURL(/\/profil\/modifier$/)
   })
+})
+
+test.describe('the board, for the podium', () => {
+  test.use({ signedInAs: 'BOARD' })
+
+  test('switches the club from routes to metres, and back', async ({ page, club }) => {
+    await sameDay(page, club)
+    const lea = club.addMember({ nickname: 'lea.dyno' })
+    const tom = club.addMember({ nickname: 'Tom' })
+    // Léa tops three routes of 8 m (24 m), Tom two of 12 m and half of one (30 m).
+    club.climbs.add(lea, 1, [{ route: LOW }, { route: LOW }, { route: LOW }])
+    club.climbs.add(tom, 1, [
+      { route: HIGH },
+      { route: HIGH },
+      { route: HIGH, topped: false, pastHalf: true },
+    ])
+
+    await page.goto('/podium?classement=voies')
+    const top = podium(page).getByRole('listitem')
+    await expect(top.nth(0)).toContainText('lea.dyno')
+    await expect(top.nth(0)).toContainText('3 voies')
+
+    await page.goto('/gestion/podium')
+    const save = page.getByRole('button', { name: 'Enregistrer' })
+    await expect(save).toBeDisabled()
+    await page.getByRole('radio', { name: 'Mètres' }).click()
+    await save.click()
+    await expect(page.getByText('C’est réglé : le podium compte les mètres.')).toBeVisible()
+
+    await page.goto('/podium?classement=voies')
+    await expect(page.getByRole('radio', { name: 'Mètres' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Voies' })).toHaveCount(0)
+    await expect(top.nth(0)).toContainText('Tom')
+    await expect(top.nth(0)).toContainText('30 m')
+    await expect(top.nth(1)).toContainText('24 m')
+
+    await page.goto('/gestion/journal')
+    await expect(
+      page.getByText('marie a réglé le podium : il compte maintenant les mètres'),
+    ).toBeVisible()
+
+    await page.goto('/gestion/podium')
+    await page.getByRole('radio', { name: 'Voies' }).click()
+    await save.click()
+    await expect(page.getByText('C’est réglé : le podium compte les voies.')).toBeVisible()
+    await page.goto('/podium?classement=voies')
+    await expect(top.nth(0)).toContainText('3 voies')
+  })
+})
+
+test('a climber has no way into the podium settings', async ({ page }) => {
+  await page.goto('/gestion/podium')
+  await expect(page).toHaveURL(/\/actu$/)
 })

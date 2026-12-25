@@ -79,6 +79,7 @@ function targetOf(action: AuditAction): Schemas['AuditEntry']['targetType'] {
   if (action.startsWith('CLUB_HOLD_COLOR')) return 'HOLD_COLOR'
   if (action.startsWith('CLUB_DAYS')) return 'CLOSED_DAY'
   if (action === 'CLUB_THEME_UPDATED') return 'EVENT_THEME'
+  if (action === 'CLUB_RANKING_UPDATED') return 'RANKING'
   return 'MEMBER'
 }
 
@@ -660,6 +661,15 @@ export class FakeClub {
     if (path.startsWith('/admin/')) {
       if (ROLES.indexOf(me.role) < ROLES.indexOf('BOARD')) return fail(403, 'ACCESS_DENIED')
       if (path === '/admin/audit') return json({ entries: this.audit })
+      if (path === '/admin/ranking-settings') {
+        if (method === 'PUT') {
+          const { climbScore } = body() as Schemas['RankingSettings']
+          const before = this.climbs.climbScore
+          this.climbs.climbScore = climbScore
+          this.record(me, 'CLUB_RANKING_UPDATED', 'Podium', before, climbScore)
+        }
+        return json({ climbScore: this.climbs.climbScore })
+      }
       if (path === '/admin/themes' && method === 'GET') {
         return json([{ ...this.eventTheme, activeToday: this.themeActive() }])
       }

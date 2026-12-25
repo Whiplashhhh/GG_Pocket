@@ -132,7 +132,8 @@ Pour décider quoi ouvrir ou démonter :
 
 - **Secteurs** : dans l'ordre du mur, de gauche à droite (flèches pour les déplacer), avec une courte description.
 - **Cordes** : un numéro de 1 à 99, unique sur tout le mur, rangé dans un secteur. Déplacer une corde d'un secteur à un
-  autre emmène ses voies avec elle.
+  autre emmène ses voies avec elle. Chaque corde a sa **hauteur en mètres** : c'est ce que rapporte une voie topée quand
+  le podium compte les mètres.
 - **Couleurs de prises** : un nom (« bleu clair ») et une couleur. Le nom est toujours affiché à côté de la pastille :
   personne n'est obligé de distinguer le vert du marron.
 
@@ -143,6 +144,9 @@ voies, et celles qui l'utilisent déjà ne bougent pas. L'historique du club res
 
 ## 6. Modération et journal (direction)
 
+- **Podium** : à côté des séances, il compte les **voies** ou les **mètres**. Le choix vaut pour tout le club, tout de
+  suite, et on peut revenir en arrière : les deux scores sont gardés chaque mois. Vérifie les hauteurs des cordes avant
+  le 8 du mois, quand le mois précédent se fige pour de bon.
 - **Modération** : les derniers commentaires du club, sur les voies et sur les séances. **Supprimer** retire un
   commentaire pour tout le monde. Le journal garde qui l'a supprimé, et son texte. Les séances « Tout le club »
   (le fil du club d'Actu, ouvert à qui y participe, mineur·es compris) se modèrent de la même façon : tu vois le

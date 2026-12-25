@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -31,8 +32,10 @@ import fr.gravelinesgrimp.pocket.topo.domain.ClimbMode;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -206,10 +209,15 @@ class RankingIT {
                 .andExpect(status().isOk())
                 .andExpect(
                         jsonPath("$.frozenRanks[*].month")
-                                .value(contains(month.toString(), month.toString())))
+                                .value(
+                                        contains(
+                                                month.toString(),
+                                                month.toString(),
+                                                month.toString())))
                 .andExpect(
-                        jsonPath("$.frozenRanks[*].ranking").value(contains("ASCENTS", "SESSIONS")))
-                .andExpect(jsonPath("$.frozenRanks[*].rank").value(contains(2, 2)));
+                        jsonPath("$.frozenRanks[*].ranking")
+                                .value(contains("ASCENTS", "METERS", "SESSIONS")))
+                .andExpect(jsonPath("$.frozenRanks[*].rank").value(contains(2, 2, 2)));
     }
 
     @Test
@@ -261,9 +269,119 @@ class RankingIT {
         mockMvc.perform(get("/api/v1/me/export").with(as(half)))
                 .andExpect(status().isOk())
                 .andExpect(
-                        jsonPath("$.frozenRanks[*].ranking").value(contains("ASCENTS", "SESSIONS")))
+                        jsonPath("$.frozenRanks[*].ranking")
+                                .value(contains("ASCENTS", "METERS", "SESSIONS")))
                 .andExpect(jsonPath("$.frozenRanks[0].value").value(2.5))
-                .andExpect(jsonPath("$.frozenRanks[1].value").value(1));
+                .andExpect(jsonPath("$.frozenRanks[1].value").value(20))
+                .andExpect(jsonPath("$.frozenRanks[2].value").value(1));
+    }
+
+    @Test
+    void metresFollowTheHeightOfTheCordLiveThenFrozen() throws Exception {
+        var month = untouchedMonth();
+        var setter = members.create(Role.SETTER);
+        var low = routes.createOnCord(setter, 1);
+        var high = routes.createOnCord(setter, 4);
+        var many = climber("many");
+        var tall = climber("tall");
+        // many: three routes of 8 m = 24 m. tall: two of 12 m and half of an 8 m one = 28 m.
+        sessions.log(
+                many,
+                month.atDay(2),
+                null,
+                topped(low, ClimbMode.LEAD),
+                topped(low, ClimbMode.TOP_ROPE),
+                clean(low, ClimbMode.LEAD),
+                tried(high, ClimbMode.LEAD));
+        sessions.log(
+                tall,
+                month.atDay(3),
+                null,
+                topped(high, ClimbMode.LEAD),
+                topped(high, ClimbMode.TOP_ROPE),
+                pastHalf(low, ClimbMode.LEAD));
+
+        for (var frozen : new boolean[] {false, true}) {
+            if (frozen) {
+                assertThat(closure.closeDueMonths(clock.instant())).contains(month);
+            }
+            mockMvc.perform(get("/api/v1/rankings").param("month", month.toString()).with(as(many)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.climbScore").value("ASCENTS"))
+                    .andExpect(
+                            jsonPath("$.ascents.lines[*].member.nickname")
+                                    .value(contains(many.nickname(), tall.nickname())))
+                    .andExpect(
+                            jsonPath("$.meters.lines[*].member.nickname")
+                                    .value(contains(tall.nickname(), many.nickname())))
+                    .andExpect(jsonPath("$.meters.lines[*].value").value(contains(28, 24)))
+                    .andExpect(jsonPath("$.meters.me.rank").value(2));
+        }
+    }
+
+    @Test
+    void theBoardSwitchesBetweenRoutesAndMetresAndBack() throws Exception {
+        var month = untouchedMonth();
+        var board = members.create(Role.BOARD);
+        var me = members.create(Role.CLIMBER);
+        sessions.log(
+                me,
+                month.atDay(2),
+                null,
+                topped(routes.create(members.create(Role.SETTER)), ClimbMode.LEAD));
+        assertThat(closure.closeDueMonths(clock.instant())).contains(month);
+        try {
+            show(board, "METERS")
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.climbScore").value("METERS"));
+            mockMvc.perform(get("/api/v1/admin/audit").with(as(board)))
+                    .andExpect(jsonPath("$.entries[0].action").value("CLUB_RANKING_UPDATED"))
+                    .andExpect(jsonPath("$.entries[0].targetType").value("RANKING"))
+                    .andExpect(jsonPath("$.entries[0].before").value("ASCENTS"))
+                    .andExpect(jsonPath("$.entries[0].after").value("METERS"));
+            for (var shown : new YearMonth[] {month, YearMonth.from(ClubTime.today(clock))}) {
+                mockMvc.perform(
+                                get("/api/v1/rankings")
+                                        .param("month", shown.toString())
+                                        .with(as(me)))
+                        .andExpect(jsonPath("$.climbScore").value("METERS"));
+            }
+            // A month frozen before the metres existed only has its routes.
+            jdbc.update(
+                    "delete from monthly_ranking_snapshot where kind = 'METERS' and month = ?",
+                    month.atDay(1));
+            mockMvc.perform(get("/api/v1/rankings").param("month", month.toString()).with(as(me)))
+                    .andExpect(jsonPath("$.climbScore").value("ASCENTS"))
+                    .andExpect(jsonPath("$.ascents.me.value").value(1));
+        } finally {
+            show(board, "ASCENTS").andExpect(status().isOk());
+        }
+        mockMvc.perform(get("/api/v1/admin/ranking-settings").with(as(board)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.climbScore").value("ASCENTS"));
+        mockMvc.perform(get("/api/v1/rankings").with(as(me)))
+                .andExpect(jsonPath("$.climbScore").value("ASCENTS"));
+    }
+
+    @Test
+    void onlyTheBoardAndTheAdminChooseWhatThePodiumCounts() throws Exception {
+        for (var role : new Role[] {Role.TOURIST, Role.CLIMBER, Role.SETTER}) {
+            var member = members.create(role);
+            show(member, "METERS").andExpect(status().isForbidden());
+            mockMvc.perform(get("/api/v1/admin/ranking-settings").with(as(member)))
+                    .andExpect(status().isForbidden());
+        }
+        show(members.create(Role.ADMIN), "ASCENTS").andExpect(status().isOk());
+        show(members.create(Role.BOARD), "KILOMETERS").andExpect(status().isBadRequest());
+    }
+
+    private ResultActions show(Member actor, String climbScore) throws Exception {
+        return mockMvc.perform(
+                put("/api/v1/admin/ranking-settings")
+                        .with(as(actor))
+                        .with(xsrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"climbScore\": \"%s\"}".formatted(climbScore)));
     }
 
     @Test
